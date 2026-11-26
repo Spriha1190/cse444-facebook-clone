@@ -5,7 +5,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const compression = require('compression');
 
-const { PUBLIC_DIR, DB_PATH } = require('./config/env');
+const { PUBLIC_DIR, UPLOAD_DIR, DB_PATH, IS_VERCEL } = require('./config/env');
 const DatabaseManager = require('./config/DatabaseManager');
 const UserRepository = require('./repositories/UserRepository');
 const PostRepository = require('./repositories/PostRepository');
@@ -64,7 +64,21 @@ async function createApp({ dbPath = DB_PATH, autoSeed = true } = {}) {
   app.use(express.json({ limit: '4mb' }));
   app.use(express.urlencoded({ extended: true, limit: '4mb' }));
 
-  // Serve static files & uploads with Range support for HTML5 video streaming
+  // Serve runtime uploads (supports /tmp/fb-uploads on Vercel serverless as well as local public/uploads)
+  app.use(
+    '/uploads',
+    express.static(UPLOAD_DIR, {
+      etag: true,
+      maxAge: 0,
+      setHeaders: (res, filePath) => {
+        if (/\.(mp4|webm|ogv|mov)$/i.test(filePath)) {
+          res.setHeader('Accept-Ranges', 'bytes');
+        }
+      },
+    })
+  );
+
+  // Serve static files & bundled demo uploads with Range support for HTML5 video streaming
   app.use(
     express.static(PUBLIC_DIR, {
       etag: true,
@@ -102,13 +116,15 @@ async function createApp({ dbPath = DB_PATH, autoSeed = true } = {}) {
   // Centralized error handling middleware
   app.use(errorMiddleware);
 
-  // Attach Socket.IO + WebRTC signaling server
-  socketServer = new SocketServer(httpServer, {
-    userRepo,
-    messageRepo,
-    callLogRepo,
-    socialService,
-  });
+  // Attach Socket.IO + WebRTC signaling server on persistent Node runtimes (skip on Vercel serverless)
+  if (!IS_VERCEL) {
+    socketServer = new SocketServer(httpServer, {
+      userRepo,
+      messageRepo,
+      callLogRepo,
+      socialService,
+    });
+  }
 
   return { app, httpServer, socketServer, db };
 }

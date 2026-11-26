@@ -51,6 +51,8 @@
     selectedMediaUploadFile: null,
     demoAccounts: [],
     typingTimers: new Map(),
+    realtimeMode: 'socket.io',
+    pollTimer: null,
   };
 
   // ==================== BOOTSTRAP ====================
@@ -117,6 +119,10 @@
     if (state.socket) {
       state.socket.disconnect();
       state.socket = null;
+    }
+    if (state.pollTimer) {
+      clearInterval(state.pollTimer);
+      state.pollTimer = null;
     }
 
     try {
@@ -259,7 +265,7 @@
     document.getElementById('app-view').hidden = false;
     syncUserChrome();
 
-    connectSocket();
+    await initRealtimeTransport();
 
     // Load initial data in parallel
     await Promise.all([
@@ -275,6 +281,66 @@
       state.unreadMessages = initialCounts.unreadMessages || 0;
       updateBadges();
     }
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve) => {
+      if (typeof window.io === 'function') return resolve(true);
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  async function initRealtimeTransport() {
+    let mode = 'socket.io';
+    try {
+      const health = await (await fetch('/api/health')).json();
+      mode = health.realtime || 'socket.io';
+    } catch (_) {}
+    state.realtimeMode = mode;
+
+    if (mode === 'socket.io') {
+      const ok = await loadScriptOnce('/socket.io/socket.io.js');
+      if (ok && typeof window.io === 'function') {
+        connectSocket();
+        return;
+      }
+    }
+
+    // Serverless HTTP-polling fallback (Vercel)
+    state.realtimeMode = 'http-polling';
+    WebRTCFacade.init(null, state.user);
+    startPollingLoop();
+  }
+
+  function startPollingLoop() {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    state.pollTimer = setInterval(async () => {
+      if (!state.user) return;
+      try {
+        await refreshConversations();
+        await refreshNotifications();
+        for (const win of state.openChats) {
+          if (!win.minimized) {
+            const res = await ApiClient.getMessages(win.peer.id).catch(() => null);
+            if (res && res.messages.length !== win.messages.length) {
+              win.messages = res.messages;
+              renderChatDock();
+            }
+          }
+        }
+        if (state.view === 'messenger' && state.activeMessengerPeerId) {
+          const res = await ApiClient.getMessages(state.activeMessengerPeerId).catch(() => null);
+          if (res && res.messages.length !== state.activeMessengerMessages.length) {
+            state.activeMessengerMessages = res.messages;
+            renderFullMessengerMessages();
+          }
+        }
+      } catch (_) {}
+    }, 3000);
   }
 
   function syncUserChrome() {
@@ -1790,8 +1856,24 @@
     fd.append('msgType', msgType);
     if (file) fd.append('media', file);
     try {
-      await ApiClient.sendMessage(peerId, fd);
+      const res = await ApiClient.sendMessage(peerId, fd);
       state.socket?.emit('chat:typing', { toUserId: peerId, isTyping: false });
+      // In HTTP-polling serverless mode (Vercel), append sent message immediately
+      if ((!state.socket || !state.socket.connected) && res?.message) {
+        const message = res.message;
+        const openWin = state.openChats.find((c) => c.peer.id === Number(peerId));
+        if (openWin && !openWin.messages.some((m) => m.id === message.id)) {
+          openWin.messages.push(message);
+          renderChatDock();
+        }
+        if (state.view === 'messenger' && state.activeMessengerPeerId === Number(peerId)) {
+          if (!state.activeMessengerMessages.some((m) => m.id === message.id)) {
+            state.activeMessengerMessages.push(message);
+          }
+          renderFullMessengerMessages();
+        }
+        refreshConversations();
+      }
     } catch (err) {
       showToast(err.message);
     }
@@ -2777,7 +2859,22 @@
       const reactMsg = e.target.closest('[data-react-msg]');
       if (reactMsg) {
         const mid = Number(reactMsg.dataset.reactMsg);
-        await ApiClient.reactMessage(mid, '❤️').catch(() => {});
+        const res = await ApiClient.reactMessage(mid, '❤️').catch(() => null);
+        if (res?.message && (!state.socket || !state.socket.connected)) {
+          const updated = res.message;
+          const pid = updated.sender_id === state.user.id ? updated.receiver_id : updated.sender_id;
+          const openWin = state.openChats.find((c) => c.peer.id === pid);
+          if (openWin) {
+            openWin.messages = openWin.messages.map((m) => (m.id === updated.id ? updated : m));
+            renderChatDock();
+          }
+          if (state.view === 'messenger' && state.activeMessengerPeerId === pid) {
+            state.activeMessengerMessages = state.activeMessengerMessages.map((m) =>
+              m.id === updated.id ? updated : m
+            );
+            renderFullMessengerMessages();
+          }
+        }
         return;
       }
 
@@ -2847,6 +2944,22 @@
     document.addEventListener('input', (e) => {
       const inp = e.target.closest('[data-chat-input]');
       if (inp) emitTyping(Number(inp.dataset.chatInput));
+    });
+    // Refresh active chat thread after serverless call log
+    window.addEventListener('fb:refresh-chat', async (ev) => {
+      const pid = Number(ev.detail?.peerId);
+      if (!pid) return;
+      const res = await ApiClient.getMessages(pid).catch(() => null);
+      if (!res) return;
+      const openWin = state.openChats.find((c) => c.peer.id === pid);
+      if (openWin) {
+        openWin.messages = res.messages;
+        renderChatDock();
+      }
+      if (state.view === 'messenger' && state.activeMessengerPeerId === pid) {
+        state.activeMessengerMessages = res.messages;
+        renderFullMessengerMessages();
+      }
     });
   }
 

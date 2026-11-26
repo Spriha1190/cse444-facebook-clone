@@ -1,4 +1,5 @@
 const express = require('express');
+const { IS_VERCEL } = require('../config/env');
 const MediaUploadFactory = require('../patterns/MediaUploadFactory');
 
 function createApiRouter({
@@ -22,6 +23,8 @@ function createApiRouter({
     res.json({
       status: 'ok',
       engine: db.getEngineName(),
+      realtime: IS_VERCEL ? 'http-polling' : 'socket.io',
+      platform: IS_VERCEL ? 'vercel-serverless' : 'node-persistent',
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });

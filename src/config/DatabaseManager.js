@@ -139,7 +139,9 @@ class DatabaseManager {
       this.adapter = new NodeSqliteAdapter(customPath);
     } catch (_err) {
       const initSqlJs = require('sql.js');
-      const SQL = await initSqlJs();
+      const SQL = await initSqlJs({
+        locateFile: (file) => require.resolve(`sql.js/dist/${file}`),
+      });
       const buffer = fs.existsSync(customPath) ? fs.readFileSync(customPath) : null;
       const sqlJsDb = buffer ? new SQL.Database(buffer) : new SQL.Database();
       this.adapter = new SqlJsAdapter(sqlJsDb, customPath);

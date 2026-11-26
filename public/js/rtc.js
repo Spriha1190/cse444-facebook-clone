@@ -310,7 +310,13 @@ window.WebRTCFacade = (() => {
       dom.localVideo.srcObject = localStream;
     }
 
-    socket.emit('call:initiate', { toUserId: peer.id, callType });
+    if (socket && socket.connected) {
+      socket.emit('call:initiate', { toUserId: peer.id, callType });
+    } else {
+      // Serverless / HTTP-polling fallback (e.g. Vercel): enable Demo Connect immediately
+      dom.statusText.textContent = 'Ready — click Demo Connect to start live call preview';
+      dom.soloBtn.hidden = false;
+    }
   }
 
   async function acceptIncomingCall() {
@@ -355,8 +361,14 @@ window.WebRTCFacade = (() => {
     const dur = callSeconds;
     const solo = isSoloDemo;
 
-    if (solo && dur > 0) {
-      await ApiClient.logCall({ peerId, callType, status: 'ended', durationSeconds: dur }).catch(() => {});
+    if (solo || !socket || !socket.connected) {
+      await ApiClient.logCall({
+        peerId,
+        callType,
+        status: dur > 0 ? 'ended' : 'missed',
+        durationSeconds: dur,
+      }).catch(() => {});
+      window.dispatchEvent(new CustomEvent('fb:refresh-chat', { detail: { peerId } }));
     } else if (callId) {
       socket.emit('call:end', {
         toUserId: peerId,
@@ -566,7 +578,9 @@ window.WebRTCFacade = (() => {
       dom.screenBtn.addEventListener('click', toggleScreenShare);
       dom.soloBtn.addEventListener('click', activateSoloDemoPreview);
     }
-    bindSocketEvents();
+    if (socket) {
+      bindSocketEvents();
+    }
   }
 
   return {
