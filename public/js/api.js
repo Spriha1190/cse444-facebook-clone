@@ -23,20 +23,19 @@ window.ApiClient = (() => {
     return tabTok;
   }
 
-  function setToken(token) {
+  function setToken(token, { persistGlobal = true } = {}) {
     try {
       sessionStorage.setItem(TAB_KEY, token);
-      localStorage.setItem(LAST_KEY, token);
+      if (persistGlobal) {
+        localStorage.setItem(LAST_KEY, token);
+      }
     } catch (_) {}
   }
 
   function clearToken() {
     try {
-      const current = sessionStorage.getItem(TAB_KEY);
       sessionStorage.removeItem(TAB_KEY);
-      if (localStorage.getItem(LAST_KEY) === current) {
-        localStorage.removeItem(LAST_KEY);
-      }
+      localStorage.removeItem(LAST_KEY);
     } catch (_) {}
   }
 
@@ -49,6 +48,7 @@ window.ApiClient = (() => {
     const res = await fetch(url, {
       method,
       headers,
+      cache: 'no-store',
       body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
     });
 
@@ -65,6 +65,9 @@ window.ApiClient = (() => {
     getToken,
     setToken,
     clearToken,
+
+    // Single-shot fast bootstrap
+    bootstrap: (sort = 'recent') => request(`/api/bootstrap?sort=${encodeURIComponent(sort)}`),
 
     // Auth
     getDemoAccounts: () => request('/api/auth/demo-accounts'),

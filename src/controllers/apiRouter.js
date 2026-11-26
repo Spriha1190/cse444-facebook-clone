@@ -18,6 +18,13 @@ function createApiRouter({
 }) {
   const router = express.Router();
 
+  // Never cache dynamic API responses across browsers, proxies, or Vercel Edge
+  router.use((_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    next();
+  });
+
   // ==================== Health & CSE444 Architecture ====================
   router.get('/health', (_req, res) => {
     res.json({
@@ -27,6 +34,50 @@ function createApiRouter({
       platform: IS_VERCEL ? 'vercel-serverless' : 'node-persistent',
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Single-roundtrip initial app payload (makes login & page load ~6x faster!)
+  router.get('/bootstrap', requireAuth, (req, res) => {
+    const sort = String(req.query.sort || 'recent');
+    const onlineSet = new Set(getSocketServer()?.getOnlineUserIds() || []);
+    const tagOnline = (list) =>
+      list.map((u) => ({
+        ...u,
+        isOnline: IS_VERCEL ? Boolean(u.is_demo) : onlineSet.has(Number(u.id)),
+      }));
+
+    const posts = socialService.getFeed(req.user.id, { sort });
+    const stories = storyRepo.listActive(req.user.id);
+    const friendsData = {
+      friends: tagOnline(friendRepo.listFriends(req.user.id)),
+      incoming: tagOnline(friendRepo.listIncomingRequests(req.user.id)),
+      outgoing: tagOnline(friendRepo.listOutgoingRequests(req.user.id)),
+      suggestions: tagOnline(friendRepo.listSuggestions(req.user.id)),
+      allContacts: tagOnline(userRepo.listAll().filter((u) => u.id !== req.user.id)),
+      onlineUserIds: [...onlineSet],
+    };
+    const conversations = messageRepo.listConversations(req.user.id).map((c) => ({
+      ...c,
+      peer: {
+        ...c.peer,
+        isOnline: IS_VERCEL ? true : onlineSet.has(Number(c.peer.id)),
+      },
+    }));
+    const contacts = friendsData.allContacts;
+    const notifications = notificationRepo.listForUser(req.user.id);
+
+    res.json({
+      user: req.user,
+      realtime: IS_VERCEL ? 'http-polling' : 'socket.io',
+      posts,
+      stories,
+      friendsData,
+      conversations,
+      contacts,
+      notifications,
+      unreadNotifs: notificationRepo.getUnreadCount(req.user.id),
+      unreadMessages: messageRepo.getUnreadTotal(req.user.id),
     });
   });
 

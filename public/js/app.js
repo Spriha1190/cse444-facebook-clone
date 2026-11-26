@@ -72,7 +72,7 @@
     if (autoDemoEmail) {
       try {
         const res = await ApiClient.demoLogin({ email: autoDemoEmail });
-        ApiClient.setToken(res.token);
+        ApiClient.setToken(res.token, { persistGlobal: false });
         window.history.replaceState({}, '', '/');
         await enterApp(res.user);
         showToast(`Signed in as ${res.user.full_name} (2nd Demo Window)`);
@@ -83,8 +83,7 @@
     const token = ApiClient.getToken();
     if (token) {
       try {
-        const meRes = await ApiClient.me();
-        await enterApp(meRes.user, meRes.counts);
+        await enterApp(null);
         return;
       } catch (_) {
         ApiClient.clearToken();
@@ -138,7 +137,7 @@
     const cardsHtml = state.demoAccounts
       .map(
         (acc, idx) => `
-      <button type="button" class="demo-profile-card" data-demo-login-id="${acc.id}" title="Click to sign in instantly as ${escapeHtml(acc.full_name)}">
+      <button type="button" class="demo-profile-card" data-demo-login-id="${acc.id}" data-demo-login-email="${escapeHtml(acc.email)}" title="Click to sign in instantly as ${escapeHtml(acc.full_name)}">
         <div class="demo-card-img-wrap">
           <img src="${escapeHtml(acc.avatar_url)}" alt="${escapeHtml(acc.full_name)}">
           <span class="demo-badge-tag">Demo ${idx + 1}</span>
@@ -162,15 +161,19 @@
 
     grid.querySelectorAll('[data-demo-login-id]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        btn.disabled = true;
+        grid.querySelectorAll('[data-demo-login-id]').forEach((b) => (b.disabled = true));
         try {
-          const res = await ApiClient.demoLogin({ userId: Number(btn.dataset.demoLoginId) });
+          ApiClient.clearToken();
+          const res = await ApiClient.demoLogin({
+            email: btn.dataset.demoLoginEmail,
+            userId: Number(btn.dataset.demoLoginId),
+          });
           ApiClient.setToken(res.token);
           await enterApp(res.user);
           showToast(`Welcome back, ${res.user.first_name}!`);
         } catch (err) {
           showToast(err.message);
-          btn.disabled = false;
+          grid.querySelectorAll('[data-demo-login-id]').forEach((b) => (b.disabled = false));
         }
       });
     });
@@ -258,29 +261,58 @@
     });
   }
 
+  function resetSessionState() {
+    state.profileUserId = null;
+    state.profileTab = 'posts';
+    state.profileData = null;
+    state.posts = [];
+    state.stories = [];
+    state.friendsData = { friends: [], incoming: [], outgoing: [], suggestions: [], allContacts: [] };
+    state.onlineUserIds = new Set();
+    state.conversations = [];
+    state.contacts = [];
+    state.notifications = [];
+    state.unreadNotifs = 0;
+    state.unreadMessages = 0;
+    state.openChats = [];
+    state.activeMessengerPeerId = null;
+    state.activeMessengerMessages = [];
+    state.callHistory = [];
+    const dock = document.getElementById('chat-dock');
+    if (dock) dock.innerHTML = '';
+  }
+
   // ==================== ENTER APP & REAL-TIME SOCKET ====================
-  async function enterApp(user, initialCounts = null) {
-    state.user = user;
+  async function enterApp(user) {
+    resetSessionState();
+    state.view = 'home';
+
+    // Single fast /api/bootstrap call replaces 8 parallel requests (huge speedup on Vercel!)
+    const bootData = await ApiClient.bootstrap(state.feedSort);
+    state.user = bootData.user || user;
+    if (!state.user) throw new Error('Unable to load account session.');
+
     document.getElementById('auth-view').hidden = true;
     document.getElementById('app-view').hidden = false;
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.view === 'home');
+    });
+
+    state.posts = bootData.posts || [];
+    state.stories = bootData.stories || [];
+    state.friendsData = bootData.friendsData || state.friendsData;
+    (state.friendsData.onlineUserIds || []).forEach((id) => state.onlineUserIds.add(Number(id)));
+    state.conversations = bootData.conversations || [];
+    state.contacts = bootData.contacts || [];
+    state.notifications = bootData.notifications || [];
+    state.unreadNotifs = bootData.unreadNotifs || 0;
+    state.unreadMessages = bootData.unreadMessages || 0;
+
     syncUserChrome();
+    updateBadges();
+    renderHomeView();
 
-    await initRealtimeTransport();
-
-    // Load initial data in parallel
-    await Promise.all([
-      refreshFriends(),
-      refreshConversations(),
-      refreshNotifications(),
-      refreshStories(),
-      loadView('home'),
-    ]);
-
-    if (initialCounts) {
-      state.unreadNotifs = initialCounts.unreadNotifications || 0;
-      state.unreadMessages = initialCounts.unreadMessages || 0;
-      updateBadges();
-    }
+    await initRealtimeTransport(bootData.realtime || 'socket.io');
   }
 
   function loadScriptOnce(src) {
@@ -294,12 +326,7 @@
     });
   }
 
-  async function initRealtimeTransport() {
-    let mode = 'socket.io';
-    try {
-      const health = await (await fetch('/api/health')).json();
-      mode = health.realtime || 'socket.io';
-    } catch (_) {}
+  async function initRealtimeTransport(mode = 'socket.io') {
     state.realtimeMode = mode;
 
     if (mode === 'socket.io') {
@@ -319,10 +346,9 @@
   function startPollingLoop() {
     if (state.pollTimer) clearInterval(state.pollTimer);
     state.pollTimer = setInterval(async () => {
-      if (!state.user) return;
+      if (!state.user || document.hidden) return;
       try {
-        await refreshConversations();
-        await refreshNotifications();
+        // Lightweight polling: only refresh open chats when actually open
         for (const win of state.openChats) {
           if (!win.minimized) {
             const res = await ApiClient.getMessages(win.peer.id).catch(() => null);
@@ -340,7 +366,7 @@
           }
         }
       } catch (_) {}
-    }, 3000);
+    }, 4500);
   }
 
   function syncUserChrome() {
@@ -583,53 +609,73 @@
       tab.classList.toggle('active', tab.dataset.view === viewName);
     });
 
-    if (viewName === 'home') {
-      const [postRes] = await Promise.all([
-        ApiClient.getPosts({ sort: state.feedSort }),
-        refreshStories(),
-        refreshFriends(),
-      ]);
-      state.posts = postRes.posts || [];
-      renderHomeView();
-    } else if (viewName === 'profile') {
-      state.profileUserId = Number(options.userId || state.user.id);
-      state.profileTab = options.tab || 'posts';
-      const [profRes, postsRes] = await Promise.all([
-        ApiClient.getProfile(state.profileUserId),
-        ApiClient.getPosts({ userId: state.profileUserId }),
-      ]);
-      state.profileData = profRes;
-      state.posts = postsRes.posts || [];
-      renderProfileView();
-    } else if (viewName === 'friends') {
-      await refreshFriends();
-      renderFriendsView();
-    } else if (viewName === 'watch') {
-      const res = await ApiClient.getPosts({ filter: 'video' });
-      state.posts = res.posts || [];
-      renderWatchView();
-    } else if (viewName === 'saved') {
-      const res = await ApiClient.getPosts({ filter: 'saved' });
-      state.posts = res.posts || [];
-      renderSavedView();
-    } else if (viewName === 'messenger') {
-      await refreshConversations();
-      const callRes = await ApiClient.getCallHistory().catch(() => ({ calls: [] }));
-      state.callHistory = callRes.calls || [];
-      if (options.peerId) {
-        state.activeMessengerPeerId = Number(options.peerId);
-      } else if (!state.activeMessengerPeerId) {
-        state.activeMessengerPeerId =
-          state.conversations[0]?.peer.id || state.contacts[0]?.id || null;
+    try {
+      if (viewName === 'home') {
+        const bootData = await ApiClient.bootstrap(state.feedSort);
+        state.posts = bootData.posts || [];
+        state.stories = bootData.stories || [];
+        state.friendsData = bootData.friendsData || state.friendsData;
+        state.conversations = bootData.conversations || state.conversations;
+        state.contacts = bootData.contacts || state.contacts;
+        state.unreadNotifs = bootData.unreadNotifs ?? state.unreadNotifs;
+        state.unreadMessages = bootData.unreadMessages ?? state.unreadMessages;
+        updateBadges();
+        renderHomeView();
+      } else if (viewName === 'profile') {
+        state.profileUserId = Number(options.userId || state.user.id);
+        state.profileTab = options.tab || 'posts';
+        const [profRes, postsRes] = await Promise.all([
+          ApiClient.getProfile(state.profileUserId),
+          ApiClient.getPosts({ userId: state.profileUserId }),
+        ]);
+        state.profileData = profRes;
+        state.posts = postsRes.posts || [];
+        renderProfileView();
+      } else if (viewName === 'friends') {
+        await refreshFriends();
+        renderFriendsView();
+      } else if (viewName === 'watch') {
+        const res = await ApiClient.getPosts({ filter: 'video' });
+        state.posts = res.posts || [];
+        renderWatchView();
+      } else if (viewName === 'saved') {
+        const res = await ApiClient.getPosts({ filter: 'saved' });
+        state.posts = res.posts || [];
+        renderSavedView();
+      } else if (viewName === 'messenger') {
+        const [convData, callRes] = await Promise.all([
+          ApiClient.getConversations(),
+          ApiClient.getCallHistory().catch(() => ({ calls: [] })),
+        ]);
+        state.conversations = convData.conversations || [];
+        state.contacts = convData.contacts || [];
+        state.unreadMessages = convData.unreadTotal || 0;
+        state.callHistory = callRes.calls || [];
+        updateBadges();
+        if (options.peerId) {
+          state.activeMessengerPeerId = Number(options.peerId);
+        } else if (!state.activeMessengerPeerId) {
+          state.activeMessengerPeerId =
+            state.conversations[0]?.peer.id || state.contacts[0]?.id || null;
+        }
+        if (state.activeMessengerPeerId) {
+          const msgRes = await ApiClient.getMessages(state.activeMessengerPeerId).catch(() => ({ messages: [] }));
+          state.activeMessengerMessages = msgRes.messages || [];
+        }
+        renderFullMessengerView();
       }
-      if (state.activeMessengerPeerId) {
-        const msgRes = await ApiClient.getMessages(state.activeMessengerPeerId).catch(() => ({ messages: [] }));
-        state.activeMessengerMessages = msgRes.messages || [];
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (err) {
+      if (err.status === 401) {
+        ApiClient.clearToken();
+        resetSessionState();
+        state.user = null;
+        await showAuthView();
+        showToast('Session expired. Please sign in again.');
+      } else {
+        showToast(err.message || 'Could not load view. Please try again.');
       }
-      renderFullMessengerView();
     }
-
-    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   // ==================== HOME VIEW ====================
@@ -2013,9 +2059,8 @@
       closeAllHeaderPopovers();
       await ApiClient.logout().catch(() => {});
       ApiClient.clearToken();
+      resetSessionState();
       state.user = null;
-      state.openChats = [];
-      document.getElementById('chat-dock').innerHTML = '';
       await showAuthView();
       showToast('Logged out successfully.');
     });

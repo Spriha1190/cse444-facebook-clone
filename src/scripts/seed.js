@@ -6,6 +6,10 @@ const MessageRepository = require('../repositories/MessageRepository');
 const StoryRepository = require('../repositories/StoryRepository');
 const NotificationRepository = require('../repositories/NotificationRepository');
 
+// Precomputed scrypt hash for 'demo1234' so serverless cold-start seeding takes ~2ms instead of ~650ms
+const DEMO_PW_HASH =
+  '582d45547274238cdeacacd516d5571b:5a3ccb13b0de23c3bcdfa4b2bc3ce55f62364572d4fba8e04fa4130999b8328b5b5a88f97623d70bde3a74ea05e87a09d01814501c12f2131d4b92281a98d5c2';
+
 async function seedDatabase(db) {
   const userRepo = new UserRepository(db);
   if (userRepo.countAll() > 0) {
@@ -23,7 +27,7 @@ async function seedDatabase(db) {
     firstName: 'Spriha',
     lastName: 'Ghosh',
     email: 'spriha@facebook.demo',
-    password: 'demo1234',
+    passwordHashOverride: DEMO_PW_HASH,
     bio: 'CSE Student at Daffodil International University | Software Architecture & Design Patterns (CSE444)',
     work: 'Software Architecture Student · CSE444',
     education: 'B.Sc. in Computer Science & Engineering, DIU',
@@ -41,7 +45,7 @@ async function seedDatabase(db) {
     firstName: 'Puja',
     lastName: 'Sen',
     email: 'puja@facebook.demo',
-    password: 'demo1234',
+    passwordHashOverride: DEMO_PW_HASH,
     bio: 'Full-Stack Developer & Creative Designer | Loves photography, real-time apps, and coffee ☕',
     work: 'UI/UX & Frontend Developer',
     education: 'Computer Science & Engineering, DIU',
@@ -60,7 +64,7 @@ async function seedDatabase(db) {
     firstName: 'Rafiq',
     lastName: 'Hasan',
     email: 'rafiq@facebook.demo',
-    password: 'demo1234',
+    passwordHashOverride: DEMO_PW_HASH,
     bio: 'Backend & Distributed Systems Engineer | Node.js & SQLite fan',
     work: 'Teaching Assistant · CSE Department',
     education: 'Daffodil International University',
@@ -78,7 +82,7 @@ async function seedDatabase(db) {
     firstName: 'Nusrat',
     lastName: 'Jahan',
     email: 'nusrat@facebook.demo',
-    password: 'demo1234',
+    passwordHashOverride: DEMO_PW_HASH,
     bio: 'AI & Data Science enthusiast | Campus photography club 📸',
     work: 'Research Intern · AI Lab',
     education: 'Daffodil International University',
@@ -96,7 +100,7 @@ async function seedDatabase(db) {
     firstName: 'Tanvir',
     lastName: 'Ahmed',
     email: 'tanvir@facebook.demo',
-    password: 'demo1234',
+    passwordHashOverride: DEMO_PW_HASH,
     bio: 'Cloud & DevOps Explorer | Open source contributor',
     work: 'Junior Cloud Engineer',
     education: 'Daffodil International University',

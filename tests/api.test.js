@@ -243,6 +243,25 @@ describe('CSE444 Facebook Clone Full-Stack API & SQLite Tests', () => {
     assert.equal(arch.status, 200);
     assert.equal(arch.data.patterns.length, 8);
 
+    // Bootstrap & distinct demo profile verification
+    const sprihaBoot = await api('/api/bootstrap', { token: spriha.token });
+    assert.equal(sprihaBoot.status, 200);
+    assert.equal(sprihaBoot.data.user.email, 'spriha@facebook.demo');
+
+    const pujaBoot = await api('/api/bootstrap', { token: puja.token });
+    assert.equal(pujaBoot.status, 200);
+    assert.equal(pujaBoot.data.user.email, 'puja@facebook.demo');
+
+    // Simulate multi-instance serverless: clear sessions table and verify HMAC token still resolves exact user & profile!
+    dbInstance.run('DELETE FROM sessions');
+    const pujaProfileAfterColdStart = await api(`/api/users/${puja.user.id}`, { token: puja.token });
+    assert.equal(pujaProfileAfterColdStart.status, 200);
+    assert.equal(pujaProfileAfterColdStart.data.user.email, 'puja@facebook.demo');
+
+    const sprihaProfileAfterColdStart = await api(`/api/users/${spriha.user.id}`, { token: spriha.token });
+    assert.equal(sprihaProfileAfterColdStart.status, 200);
+    assert.equal(sprihaProfileAfterColdStart.data.user.email, 'spriha@facebook.demo');
+
     // Cleanup uploaded test files
     for (const url of [avRes.data.user.avatar_url, covRes.data.user.cover_url]) {
       const diskPath = path.join(__dirname, '..', 'public', url);

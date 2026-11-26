@@ -6,9 +6,20 @@
       "includeFiles": "{public/**,src/**}"
     }
   },
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/uploads/(.*)", "destination": "/api/index.js" },
-    { "source": "/(.*)", "destination": "/api/index.js" }
+  "routes": [
+    {
+      "src": "/(css|js|assets)/.*",
+      "headers": { "cache-control": "public, max-age=3600" },
+      "continue": true
+    },
+    {
+      "src": "/uploads/avatars/demo-.*\\.jpg",
+      "headers": { "cache-control": "public, max-age=86400" },
+      "continue": true
+    },
+    { "handle": "filesystem" },
+    { "src": "/api/(.*)", "dest": "/api/index.js" },
+    { "src": "/uploads/(.*)", "dest": "/api/index.js" },
+    { "src": "/(.*)", "dest": "/api/index.js" }
   ]
 }

@@ -89,11 +89,12 @@ class AuthService {
 
   demoLogin({ userId, email }) {
     let user = null;
-    if (userId) {
-      user = this.userRepo.findById(userId);
-    } else if (email) {
+    if (email) {
       const row = this.userRepo.findByEmailWithHash(email);
       user = this.userRepo.toPublicUser(row);
+    }
+    if (!user && userId) {
+      user = this.userRepo.findById(userId);
     }
     if (!user || !user.is_demo) {
       const e = new Error('Selected demo account was not found.');
