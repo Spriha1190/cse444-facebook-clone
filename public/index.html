@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', savedScheme);
+        document.documentElement.style.colorScheme = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>Facebook — Connect, Share &amp; Call (CSE444 Social Media Platform)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%231877F2'/%3E%3Cpath fill='%23fff' d='M25.2 21.8l.9-5.6h-5.4v-3.6c0-1.5.7-3 3.1-3h2.4V4.8s-2.2-.4-4.3-.4c-4.4 0-7.2 2.7-7.2 7.5v4.3h-4.9v5.6h4.9V36h6V21.8h4.5z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- ==================== FACEBOOK-STYLE LOGIN VIEW ==================== -->
+  <main id="auth-view" class="auth-page" hidden>
+    <div class="auth-container">
+      <section class="auth-left" aria-labelledby="recent-logins-title">
+        <div class="fb-wordmark" aria-label="Facebook">facebook</div>
+        <h1 id="recent-logins-title" class="recent-title">Recent logins</h1>
+        <p class="recent-subtitle">Click your picture or add an account.</p>
+
+        <div id="demo-accounts-grid" class="demo-cards-grid" aria-live="polite">
+          <!-- Populated dynamically with the 2 Demo Login Profile cards + Add Account card -->
+        </div>
+
+        <div class="demo-credentials-bar" aria-label="Demo login credentials">
+          <div class="demo-cred-header">
+            <span class="demo-pill">CSE444 Live Demo</span>
+            <span>Local SQLite Store · Instant 1-Click Login or Email/Password</span>
+          </div>
+          <div class="demo-cred-list">
+            <span><strong>Profile 1:</strong> <code>spriha@facebook.demo</code></span>
+            <span><strong>Profile 2:</strong> <code>puja@facebook.demo</code></span>
+            <span><strong>Password:</strong> <code>demo1234</code></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-right" aria-label="Log in to Facebook">
+        <div class="login-card">
+          <form id="login-form" novalidate>
+            <div class="field-group">
+              <label for="login-email" class="visually-hidden">Email address</label>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                placeholder="Email address"
+                autocomplete="username"
+                spellcheck="false"
+                enterkeyhint="next"
+                required
+                data-error="login-email-error"
+              >
+              <div id="login-email-error" class="error-msg">
+                <span role="img" aria-label="Error">⚠️</span> Enter a valid email address (e.g. spriha@facebook.demo).
+              </div>
+            </div>
+
+            <div class="field-group password-group">
+              <label for="login-password" class="visually-hidden">Password</label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  placeholder="Password"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
+                  minlength="6"
+                  required
+                  data-error="login-password-error"
+                >
+                <button type="button" class="toggle-pw-btn" data-toggle-pw="login-password" aria-label="Show password">
+                  👁️
+                </button>
+              </div>
+              <div id="login-password-error" class="error-msg">
+                <span role="img" aria-label="Error">⚠️</span> Password must be at least 6 characters.
+              </div>
+            </div>
+
+            <div id="login-server-error" class="server-error" role="alert" hidden></div>
+
+            <button type="submit" id="login-submit-btn" class="btn-fb-primary btn-lg">Log in</button>
+
+            <div class="forgot-link-wrap">
+              <button type="button" id="open-forgot-btn" class="link-btn">Forgotten password?</button>
+            </div>
+
+            <hr class="auth-divider">
+
+            <div class="create-account-wrap">
+              <button type="button" id="open-signup-btn" class="btn-fb-green">Create new account</button>
+            </div>
+          </form>
+        </div>
+
+        <p class="auth-page-note">
+          <strong>CSE444 Project</strong> — Software Architecture &amp; Design Pattern · Social Media Platform with SQLite, Messenger &amp; WebRTC.
+        </p>
+      </section>
+    </div>
+
+    <footer class="auth-footer">
+      <div class="auth-footer-inner">
+        <div class="lang-row">
+          <span>English (UK)</span><span>বাংলা</span><span>অসমীয়া</span><span>हिन्दी</span><span>Español</span><span>Français</span>
+        </div>
+        <hr>
+        <div class="meta-row">
+          <span>Sign Up</span><span>Log in</span><span>Messenger</span><span>Watch</span><span>Friends</span><span>Photos</span><span>Videos</span><span>SQLite Local Store</span><span>WebRTC Calls</span><span>CSE444 Architecture</span>
+        </div>
+        <div class="copyright-row">Facebook Clone · CSE444 Software Architecture &amp; Design Pattern © 2026</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== MAIN FACEBOOK APP SHELL ==================== -->
+  <div id="app-view" class="app-shell" hidden>
+    <!-- Top Navigation Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button type="button" class="fb-logo-btn" id="nav-brand-btn" aria-label="Facebook Home">
+          <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+            <circle cx="20" cy="20" r="20" fill="#1877F2"/>
+            <path fill="#fff" d="M25.2 21.8l.9-5.6h-5.4v-3.6c0-1.5.7-3 3.1-3h2.4V4.8s-2.2-.4-4.3-.4c-4.4 0-7.2 2.7-7.2 7.5v4.3h-4.9v5.6h4.9V36h6V21.8h4.5z"/>
+          </svg>
+        </button>
+
+        <div class="search-box-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <label for="global-search-input" class="visually-hidden">Search Facebook</label>
+          <input
+            type="search"
+            id="global-search-input"
+            class="global-search"
+            placeholder="Search Facebook"
+            autocomplete="off"
+            enterkeyhint="search"
+          >
+          <div id="search-results-dropdown" class="dropdown-panel search-dropdown" hidden></div>
+        </div>
+      </div>
+
+      <nav class="topbar-center" aria-label="Main navigation">
+        <button type="button" class="nav-tab active" data-view="home" aria-label="Home" title="Home">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M25.825 12.29C25.824 12.289 25.823 12.288 25.821 12.286L15.027 2.937C14.752 2.675 14.392 2.527 13.989 2.521 13.608 2.527 13.248 2.675 13.001 2.912L2.175 12.29C1.756 12.658 1.629 13.245 1.868 13.759 2.079 14.215 2.567 14.479 3.069 14.479L5 14.479 5 23.729C5 24.695 5.784 25.479 6.75 25.479L11 25.479C11.552 25.479 12 25.031 12 24.479L12 18.309C12 18.126 12.148 17.979 12.33 17.979L15.67 17.979C15.852 17.979 16 18.126 16 18.309L16 24.479C16 25.031 16.448 25.479 17 25.479L21.25 25.479C22.217 25.479 23 24.695 23 23.729L23 14.479 24.931 14.479C25.433 14.479 25.921 14.215 26.132 13.759 26.371 13.245 26.244 12.658 25.825 12.29"/></svg>
+        </button>
+        <button type="button" class="nav-tab" data-view="friends" aria-label="Friends" title="Friends">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M10.5 4.5c-2.272 0-2.75 1.768-2.75 3.25C7.75 9.542 8.983 11 10.5 11s2.75-1.458 2.75-3.25c0-1.482-.478-3.25-2.75-3.25zm0 8c-2.344 0-4.25-2.131-4.25-4.75C6.25 4.776 7.839 3 10.5 3s4.25 1.776 4.25 4.75c0 2.619-1.906 4.75-4.25 4.75zm9.5-6c-1.41 0-2.125.841-2.125 2.5 0 1.378.953 2.5 2.125 2.5 1.172 0 2.125-1.122 2.125-2.5 0-1.659-.715-2.5-2.125-2.5zm0 6.5c-1.999 0-3.625-1.794-3.625-4 0-2.467 1.389-4 3.625-4 2.236 0 3.625 1.533 3.625 4 0 2.206-1.626 4-3.625 4zm4.622 8a.887.887 0 00.878-.894c0-2.54-2.043-4.606-4.555-4.606h-1.86c-.643 0-1.265.148-1.844.413a6.226 6.226 0 011.76 4.336V21h5.621zm-7.122.562v-1.313a4.755 4.755 0 00-4.749-4.749H8.25A4.755 4.755 0 003.5 20.249v1.313c0 .518.421.938.937.938h12.125c.517 0 .938-.42.938-.938z"/></svg>
+          <span id="nav-friends-badge" class="nav-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="watch" aria-label="Video Watch" title="Video (Watch)">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8.75 25.25C8.336 25.25 8 24.914 8 24.5 8 24.086 8.336 23.75 8.75 23.75L19.25 23.75C19.664 23.75 20 24.086 20 24.5 20 24.914 19.664 25.25 19.25 25.25L8.75 25.25ZM17.163 12.846 12.055 15.923C11.591 16.202 11 15.869 11 15.327L11 9.172C11 8.631 11.591 8.297 12.055 8.576L17.163 11.654C17.612 11.924 17.612 12.575 17.163 12.846ZM21.75 20.25C22.992 20.25 24 19.242 24 18L24 6.5C24 5.258 22.992 4.25 21.75 4.25L6.25 4.25C5.008 4.25 4 5.258 4 6.5L4 18C4 19.242 5.008 20.25 6.25 20.25L21.75 20.25ZM21.75 21.75 6.25 21.75C4.179 21.75 2.5 20.071 2.5 18L2.5 6.5C2.5 4.429 4.179 2.75 6.25 2.75L21.75 2.75C23.821 2.75 25.5 4.429 25.5 6.5L25.5 18C25.5 20.071 23.821 21.75 21.75 21.75Z"/></svg>
+        </button>
+        <button type="button" class="nav-tab" data-view="saved" aria-label="Saved Posts" title="Saved">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7.5 3A2.5 2.5 0 005 5.5v19.2a.8.8 0 001.28.64L14 19.5l7.72 5.84a.8.8 0 001.28-.64V5.5A2.5 2.5 0 0020.5 3h-13z"/></svg>
+        </button>
+        <button type="button" class="nav-tab" data-view="messenger" aria-label="Messenger" title="Messenger">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M14 2.042c6.76 0 12 4.952 12 11.64S20.76 25.322 14 25.322a13.091 13.091 0 01-3.474-.461.956 .956 0 00-.641.047L7.5 25.959a.961.961 0 01-1.348-.849l-.065-2.134a.957.957 0 00-.322-.684A11.389 11.389 0 012 13.682C2 6.994 7.24 2.042 14 2.042ZM6.794 17.086a.57.57 0 00.827.758l3.786-2.874a.722.722 0 01.868 0l2.8 2.1a1.8 1.8 0 002.6-.481l3.525-5.592a.57.57 0 00-.827-.758l-3.786 2.874a.722.722 0 01-.868 0l-2.8-2.1a1.8 1.8 0 00-2.6.481Z"/></svg>
+          <span id="nav-messenger-badge" class="nav-badge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button type="button" class="icon-circle-btn" id="quick-create-btn" aria-label="Create" title="Create Post or Story">
+          <span aria-hidden="true">＋</span>
+        </button>
+        <button type="button" class="icon-circle-btn" id="messenger-menu-btn" aria-label="Messenger" title="Messenger">
+          <svg viewBox="0 0 28 28" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M14 2.042c6.76 0 12 4.952 12 11.64S20.76 25.322 14 25.322a13.091 13.091 0 01-3.474-.461.956 .956 0 00-.641.047L7.5 25.959a.961.961 0 01-1.348-.849l-.065-2.134a.957.957 0 00-.322-.684A11.389 11.389 0 012 13.682C2 6.994 7.24 2.042 14 2.042ZM6.794 17.086a.57.57 0 00.827.758l3.786-2.874a.722.722 0 01.868 0l2.8 2.1a1.8 1.8 0 002.6-.481l3.525-5.592a.57.57 0 00-.827-.758l-3.786 2.874a.722.722 0 01-.868 0l-2.8-2.1a1.8 1.8 0 00-2.6.481Z"/></svg>
+          <span id="top-msg-badge" class="icon-badge" hidden>0</span>
+        </button>
+        <button type="button" class="icon-circle-btn" id="notif-menu-btn" aria-label="Notifications" title="Notifications">
+          <svg viewBox="0 0 28 28" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7.847 23.488C9.207 23.488 11.443 23.363 14.467 22.806 13.944 24.228 12.581 25.247 10.98 25.247 9.649 25.247 8.483 24.542 7.825 23.488L7.847 23.488ZM24.923 15.73C25.17 17.002 24.278 18.127 22.27 19.076 21.17 19.595 18.724 20.583 14.684 21.369 11.568 21.974 9.285 22.113 7.848 22.113 7.421 22.113 7.068 22.101 6.79 22.085 4.574 21.958 3.324 21.248 3.077 19.976 2.702 18.049 3.295 17.305 4.278 16.073L4.537 15.748C5.2 14.907 5.459 14.081 5.035 11.902 4.086 7.022 6.284 3.687 11.064 2.753 15.846 1.83 19.134 4.096 20.083 8.977 20.506 11.156 21.056 11.824 21.986 12.355L21.986 12.356 22.348 12.561C23.72 13.335 24.548 13.802 24.923 15.73Z"/></svg>
+          <span id="top-notif-badge" class="icon-badge" hidden>0</span>
+        </button>
+        <button type="button" class="avatar-menu-btn" id="account-menu-btn" aria-label="Account menu" title="Account">
+          <img id="topbar-avatar" src="/assets/avatar-default.svg" alt="Your profile">
+          <span class="avatar-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <!-- Header Dropdown Popovers -->
+      <div id="quick-create-popover" class="dropdown-panel header-popover" hidden>
+        <div class="popover-title">Create</div>
+        <button type="button" class="popover-item" id="qc-post-btn">
+          <span class="popover-icon">📝</span>
+          <div><strong>Post</strong><small>Share text, photo, or video to News Feed</small></div>
+        </button>
+        <button type="button" class="popover-item" id="qc-story-btn">
+          <span class="popover-icon">✨</span>
+          <div><strong>Story</strong><small>Share a photo, video, or colorful status</small></div>
+        </button>
+        <button type="button" class="popover-item" id="qc-video-btn">
+          <span class="popover-icon">🎬</span>
+          <div><strong>Upload Video</strong><small>Post an MP4 or WebM video to Watch</small></div>
+        </button>
+      </div>
+
+      <div id="messenger-popover" class="dropdown-panel header-popover wide-popover" hidden>
+        <div class="popover-header-row">
+          <span class="popover-title">Chats</span>
+          <button type="button" class="link-btn" id="open-full-messenger-btn">See all in Messenger</button>
+        </div>
+        <div id="messenger-popover-list" class="popover-scroll-list"></div>
+      </div>
+
+      <div id="notif-popover" class="dropdown-panel header-popover wide-popover" hidden>
+        <div class="popover-header-row">
+          <span class="popover-title">Notifications</span>
+          <button type="button" class="link-btn" id="mark-all-notifs-btn">Mark all as read</button>
+        </div>
+        <div id="notif-popover-list" class="popover-scroll-list"></div>
+      </div>
+
+      <div id="account-popover" class="dropdown-panel header-popover" hidden>
+        <button type="button" class="account-profile-card" id="acct-goto-profile">
+          <img id="acct-menu-avatar" src="/assets/avatar-default.svg" alt="">
+          <div>
+            <strong id="acct-menu-name">User</strong>
+            <small>See your profile</small>
+          </div>
+        </button>
+        <hr class="popover-hr">
+
+        <!-- Theme Override (3-state settings control per modern-web-guidance dark-mode-toggle) -->
+        <div class="theme-settings-box" role="group" aria-label="Display theme preference">
+          <div class="theme-settings-label">🎨 Display &amp; Accessibility</div>
+          <div class="theme-segmented">
+            <button type="button" class="theme-opt" data-theme-choice="system">System</button>
+            <button type="button" class="theme-opt" data-theme-choice="light">☀️ Light</button>
+            <button type="button" class="theme-opt" data-theme-choice="dark">🌙 Dark</button>
+          </div>
+        </div>
+
+        <hr class="popover-hr">
+        <button type="button" class="popover-item" id="acct-open-second-demo">
+          <span class="popover-icon">👥</span>
+          <div><strong>Open 2nd Demo Window</strong><small>Test live chat, voice &amp; video call side-by-side</small></div>
+        </button>
+        <button type="button" class="popover-item" id="acct-open-architecture">
+          <span class="popover-icon">🏗️</span>
+          <div><strong>CSE444 Architecture</strong><small>Inspect 8 live Design Patterns &amp; SQLite stats</small></div>
+        </button>
+        <button type="button" class="popover-item danger-item" id="acct-logout-btn">
+          <span class="popover-icon">🚪</span>
+          <div><strong>Log Out</strong><small>Sign out of this browser tab</small></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="main-workspace" class="workspace"></main>
+
+    <!-- Floating Facebook Messenger Chat Popups Dock -->
+    <aside id="chat-dock" class="chat-dock" aria-label="Active Messenger chats"></aside>
+  </div>
+
+  <!-- ==================== NATIVE <dialog> MODALS ==================== -->
+
+  <!-- 1. Sign Up Modal -->
+  <dialog id="signup-dialog" class="fb-dialog signup-dialog" closedby="any" aria-labelledby="signup-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h1 id="signup-dialog-title">Sign Up</h1>
+        <p class="dialog-subtitle">It's quick and easy.</p>
+      </div>
+      <button type="button" class="dialog-close-btn" data-close-dialog="signup-dialog" aria-label="Close">✕</button>
+    </div>
+    <form id="signup-form" class="dialog-body" novalidate>
+      <div class="two-col-fields">
+        <div class="field-group">
+          <label for="su-first" class="visually-hidden">First name</label>
+          <input type="text" id="su-first" name="firstName" placeholder="First name" autocomplete="given-name" required data-error="su-first-err" autofocus>
+          <div id="su-first-err" class="error-msg"><span role="img" aria-label="Error">⚠️</span> Enter your first name.</div>
+        </div>
+        <div class="field-group">
+          <label for="su-last" class="visually-hidden">Surname</label>
+          <input type="text" id="su-last" name="lastName" placeholder="Surname" autocomplete="family-name" required data-error="su-last-err">
+          <div id="su-last-err" class="error-msg"><span role="img" aria-label="Error">⚠️</span> Enter your surname.</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="su-email" class="visually-hidden">Email address</label>
+        <input type="email" id="su-email" name="email" placeholder="Email address" autocomplete="username" spellcheck="false" required data-error="su-email-err">
+        <div id="su-email-err" class="error-msg"><span role="img" aria-label="Error">⚠️</span> Enter a valid email address.</div>
+      </div>
+
+      <div class="field-group">
+        <label for="su-password" class="visually-hidden">New password</label>
+        <span id="su-pw-hint" class="field-hint">At least 6 characters</span>
+        <div class="password-input-wrap">
+          <input type="password" id="su-password" name="password" placeholder="New password" autocomplete="new-password" minlength="6" required aria-describedby="su-pw-hint" data-error="su-pw-err">
+          <button type="button" class="toggle-pw-btn" data-toggle-pw="su-password" aria-label="Show password">👁️</button>
+        </div>
+        <div id="su-pw-err" class="error-msg"><span role="img" aria-label="Error">⚠️</span> Password must be at least 6 characters.</div>
+      </div>
+
+      <fieldset class="dob-fieldset">
+        <legend>Date of birth</legend>
+        <div class="dob-grid">
+          <select id="su-day" aria-label="Day" autocomplete="bday-day"></select>
+          <select id="su-month" aria-label="Month" autocomplete="bday-month"></select>
+          <select id="su-year" aria-label="Year" autocomplete="bday-year"></select>
+        </div>
+      </fieldset>
+
+      <fieldset class="gender-fieldset">
+        <legend>Gender</legend>
+        <div class="gender-grid">
+          <label class="gender-option"><input type="radio" name="gender" value="Female" checked> Female</label>
+          <label class="gender-option"><input type="radio" name="gender" value="Male"> Male</label>
+          <label class="gender-option"><input type="radio" name="gender" value="Custom"> Custom</label>
+        </div>
+      </fieldset>
+
+      <div id="signup-server-error" class="server-error" role="alert" hidden></div>
+
+      <p class="signup-terms">
+        By clicking Sign Up, your account is stored securely in the local SQLite database with salted scrypt password hashing.
+      </p>
+
+      <div class="signup-actions">
+        <button type="submit" id="signup-submit-btn" class="btn-fb-green btn-wide">Sign Up</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 2. Create / Edit Post Modal -->
+  <dialog id="create-post-dialog" class="fb-dialog post-dialog" closedby="any" aria-labelledby="post-dialog-title">
+    <div class="dialog-header centered-header">
+      <h1 id="post-dialog-title">Create post</h1>
+      <button type="button" class="dialog-close-btn" data-close-dialog="create-post-dialog" aria-label="Close">✕</button>
+    </div>
+    <form id="create-post-form" class="dialog-body">
+      <input type="hidden" id="post-edit-id" value="">
+      <div class="post-composer-author">
+        <img id="composer-avatar" src="/assets/avatar-default.svg" alt="">
+        <div>
+          <div class="composer-name-row">
+            <strong id="composer-name">User</strong>
+            <span id="composer-feeling-badge" class="feeling-badge" hidden></span>
+          </div>
+          <select id="post-privacy-select" class="privacy-select" aria-label="Post privacy">
+            <option value="public">🌐 Public</option>
+            <option value="friends">👥 Friends</option>
+            <option value="only_me">🔒 Only me</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="post-bg-preview-box" class="post-text-stage">
+        <label for="post-content-input" class="visually-hidden">What's on your mind?</label>
+        <textarea
+          id="post-content-input"
+          rows="4"
+          placeholder="What's on your mind?"
+          autofocus
+        ></textarea>
+      </div>
+
+      <!-- Color Background Swatches -->
+      <div id="bg-swatches-bar" class="bg-swatches-bar" aria-label="Background style">
+        <button type="button" class="swatch-btn active" data-bg="" title="Plain">Aa</button>
+        <button type="button" class="swatch-btn" data-bg="linear-gradient(135deg,#1877f2,#7b2ff7)" style="background:linear-gradient(135deg,#1877f2,#7b2ff7)" title="Blue Purple"></button>
+        <button type="button" class="swatch-btn" data-bg="linear-gradient(135deg,#f72585,#7209b7)" style="background:linear-gradient(135deg,#f72585,#7209b7)" title="Pink Violet"></button>
+        <button type="button" class="swatch-btn" data-bg="linear-gradient(135deg,#059669,#0284c7)" style="background:linear-gradient(135deg,#059669,#0284c7)" title="Teal Blue"></button>
+        <button type="button" class="swatch-btn" data-bg="linear-gradient(135deg,#f59e0b,#ef4444)" style="background:linear-gradient(135deg,#f59e0b,#ef4444)" title="Sunset"></button>
+        <button type="button" class="swatch-btn" data-bg="linear-gradient(135deg,#111827,#374151)" style="background:linear-gradient(135deg,#111827,#374151)" title="Midnight"></button>
+        <button type="button" class="emoji-trigger-inline" id="post-emoji-btn" title="Insert Emoji">😊</button>
+      </div>
+
+      <!-- Emoji Drawer for Post -->
+      <div id="post-emoji-drawer" class="inline-emoji-drawer" hidden></div>
+
+      <!-- Feeling Selector Drawer -->
+      <div id="post-feeling-drawer" class="feeling-drawer" hidden></div>
+
+      <!-- Photo / Video Upload Preview -->
+      <div id="post-media-dropzone" class="media-dropzone" hidden>
+        <div class="dropzone-header">
+          <span>Photo / Video Attachment</span>
+          <button type="button" id="clear-post-media-btn" class="mini-round-btn" aria-label="Remove media">✕</button>
+        </div>
+        <label class="dropzone-picker" for="post-media-input">
+          <div id="post-media-empty" class="dropzone-empty">
+            <span class="dropzone-icon">🖼️🎬</span>
+            <strong>Add Photos or Videos</strong>
+            <small>JPG, PNG, WebP, GIF, MP4, WebM (up to 60 MB)</small>
+          </div>
+          <div id="post-media-preview" class="dropzone-preview" hidden></div>
+        </label>
+        <input type="file" id="post-media-input" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+      </div>
+
+      <!-- Add to your post toolbar -->
+      <div class="add-to-post-bar">
+        <span>Add to your post</span>
+        <div class="add-to-post-icons">
+          <button type="button" class="tool-icon-btn" id="toggle-post-media-btn" title="Photo/Video">🖼️ Photo/Video</button>
+          <button type="button" class="tool-icon-btn" id="toggle-post-feeling-btn" title="Feeling/Activity">😊 Feeling</button>
+        </div>
+      </div>
+
+      <div id="post-form-error" class="server-error" role="alert" hidden></div>
+      <button type="submit" id="post-submit-btn" class="btn-fb-primary btn-lg">Post</button>
+    </form>
+  </dialog>
+
+  <!-- 3. Create Story Modal -->
+  <dialog id="create-story-dialog" class="fb-dialog" closedby="any" aria-labelledby="story-create-title">
+    <div class="dialog-header centered-header">
+      <h1 id="story-create-title">Create Story</h1>
+      <button type="button" class="dialog-close-btn" data-close-dialog="create-story-dialog" aria-label="Close">✕</button>
+    </div>
+    <form id="create-story-form" class="dialog-body">
+      <div class="story-create-preview" id="story-preview-stage" style="background:linear-gradient(135deg,#1877f2,#7b2ff7)">
+        <div id="story-media-preview-wrap" hidden></div>
+        <div id="story-caption-preview" class="story-caption-live">Your story text appears here...</div>
+      </div>
+      <div class="field-group">
+        <label for="story-caption-input">Story caption</label>
+        <input type="text" id="story-caption-input" placeholder="Write a caption or status..." maxlength="180" autofocus>
+      </div>
+      <div class="bg-swatches-bar">
+        <button type="button" class="swatch-btn story-bg-btn active" data-story-bg="linear-gradient(135deg,#1877f2,#7b2ff7)" style="background:linear-gradient(135deg,#1877f2,#7b2ff7)"></button>
+        <button type="button" class="swatch-btn story-bg-btn" data-story-bg="linear-gradient(135deg,#ec4899,#f97316)" style="background:linear-gradient(135deg,#ec4899,#f97316)"></button>
+        <button type="button" class="swatch-btn story-bg-btn" data-story-bg="linear-gradient(135deg,#059669,#06b6d4)" style="background:linear-gradient(135deg,#059669,#06b6d4)"></button>
+        <button type="button" class="swatch-btn story-bg-btn" data-story-bg="linear-gradient(135deg,#1e1b4b,#312e81)" style="background:linear-gradient(135deg,#1e1b4b,#312e81)"></button>
+        <label class="btn-secondary-sm" for="story-media-input">📷 Photo / 🎬 Video</label>
+        <input type="file" id="story-media-input" accept="image/*,video/mp4,video/webm" hidden>
+      </div>
+      <button type="submit" class="btn-fb-primary btn-lg">Share to Story</button>
+    </form>
+  </dialog>
+
+  <!-- 4. Story Viewer Modal -->
+  <dialog id="story-viewer-dialog" class="fb-dialog story-viewer-dialog" closedby="any" aria-label="Story viewer">
+    <div id="story-viewer-content" class="story-viewer-shell"></div>
+  </dialog>
+
+  <!-- 5. Edit Profile Info Modal -->
+  <dialog id="profile-edit-dialog" class="fb-dialog" closedby="any" aria-labelledby="profile-edit-title">
+    <div class="dialog-header centered-header">
+      <h1 id="profile-edit-title">Edit profile</h1>
+      <button type="button" class="dialog-close-btn" data-close-dialog="profile-edit-dialog" aria-label="Close">✕</button>
+    </div>
+    <form id="profile-edit-form" class="dialog-body">
+      <div class="two-col-fields">
+        <div class="field-group"><label for="ep-first">First name</label><input type="text" id="ep-first" required></div>
+        <div class="field-group"><label for="ep-last">Last name</label><input type="text" id="ep-last" required></div>
+      </div>
+      <div class="field-group"><label for="ep-bio">Bio</label><textarea id="ep-bio" rows="3" maxlength="280"></textarea></div>
+      <div class="field-group"><label for="ep-work">Work</label><input type="text" id="ep-work" placeholder="e.g. Software Engineering Student"></div>
+      <div class="field-group"><label for="ep-edu">Education</label><input type="text" id="ep-edu" placeholder="e.g. Daffodil International University"></div>
+      <div class="field-group"><label for="ep-loc">Lives in</label><input type="text" id="ep-loc" placeholder="e.g. Dhaka, Bangladesh"></div>
+      <div class="field-group">
+        <label for="ep-rel">Relationship status</label>
+        <select id="ep-rel">
+          <option value="">Not specified</option>
+          <option value="Single">Single</option>
+          <option value="In a relationship">In a relationship</option>
+          <option value="Engaged">Engaged</option>
+          <option value="Married">Married</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-fb-primary btn-lg">Save Changes</button>
+    </form>
+  </dialog>
+
+  <!-- 6. Update Avatar / Cover Photo Modal -->
+  <dialog id="media-upload-dialog" class="fb-dialog" closedby="any" aria-labelledby="media-upload-title">
+    <div class="dialog-header centered-header">
+      <h1 id="media-upload-title">Update photo</h1>
+      <button type="button" class="dialog-close-btn" data-close-dialog="media-upload-dialog" aria-label="Close">✕</button>
+    </div>
+    <form id="media-upload-form" class="dialog-body">
+      <input type="hidden" id="mu-kind" value="avatar">
+      <div id="mu-preview-wrap" class="mu-preview-wrap">
+        <img id="mu-preview-img" src="/assets/avatar-default.svg" alt="Preview">
+      </div>
+      <label class="btn-secondary-block" for="mu-file-input">📁 Choose image from your computer</label>
+      <input type="file" id="mu-file-input" accept="image/*" hidden required>
+      <div class="field-group">
+        <label for="mu-caption">Caption (optional)</label>
+        <input type="text" id="mu-caption" placeholder="Say something about this photo...">
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="mu-share-feed" checked> Share update to News Feed
+      </label>
+      <div id="mu-error" class="server-error" role="alert" hidden></div>
+      <button type="submit" id="mu-submit-btn" class="btn-fb-primary btn-lg">Save Photo</button>
+    </form>
+  </dialog>
+
+  <!-- 7. Share Post Modal -->
+  <dialog id="share-post-dialog" class="fb-dialog" closedby="any" aria-labelledby="share-dialog-title">
+    <div class="dialog-header centered-header">
+      <h1 id="share-dialog-title">Share post</h1>
+      <button type="button" class="dialog-close-btn" data-close-dialog="share-post-dialog" aria-label="Close">✕</button>
+    </div>
+    <form id="share-post-form" class="dialog-body">
+      <input type="hidden" id="share-target-id" value="">
+      <div class="field-group">
+        <label for="share-caption-input" class="visually-hidden">Add a caption</label>
+        <textarea id="share-caption-input" rows="3" placeholder="Say something about this..." autofocus></textarea>
+      </div>
+      <div id="share-preview-card" class="shared-post-embed"></div>
+      <button type="submit" class="btn-fb-primary btn-lg">Share now</button>
+    </form>
+  </dialog>
+
+  <!-- 8. Photo Lightbox Modal -->
+  <dialog id="lightbox-dialog" class="fb-dialog lightbox-dialog" closedby="any" aria-label="Image preview">
+    <button type="button" class="dialog-close-btn lightbox-close" data-close-dialog="lightbox-dialog" aria-label="Close">✕</button>
+    <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Full size photo">
+    <p id="lightbox-caption" class="lightbox-caption"></p>
+  </dialog>
+
+  <!-- 9. Voice & Video Call Modal (WebRTC + Smart Hardware Fallback) -->
+  <dialog id="call-dialog" class="fb-dialog call-dialog" closedby="none" aria-labelledby="call-peer-name">
+    <div class="call-stage">
+      <div class="call-video-layer" id="call-video-layer">
+        <video id="remote-video" autoplay playsinline></video>
+        <video id="local-video" class="local-pip-video" autoplay playsinline muted></video>
+      </div>
+      <audio id="remote-audio" autoplay></audio>
+
+      <div class="call-overlay-top">
+        <span id="call-mode-pill" class="call-pill">📞 Voice Call</span>
+        <span id="call-timer" class="call-timer">00:00</span>
+      </div>
+
+      <div id="call-avatar-stage" class="call-avatar-stage">
+        <div class="call-pulse-ring">
+          <img id="call-peer-avatar" src="/assets/avatar-default.svg" alt="">
+        </div>
+        <h1 id="call-peer-name">Contact</h1>
+        <p id="call-status-text">Calling...</p>
+        <p id="call-hardware-note" class="call-hw-note" hidden></p>
+      </div>
+
+      <!-- Incoming Call Controls -->
+      <div id="call-incoming-controls" class="call-controls" hidden>
+        <button type="button" id="call-decline-btn" class="call-btn call-btn-end" aria-label="Decline call" title="Decline">
+          <span>📵</span><small>Decline</small>
+        </button>
+        <button type="button" id="call-accept-btn" class="call-btn call-btn-accept" aria-label="Accept call" title="Accept">
+          <span>📞</span><small>Accept</small>
+        </button>
+      </div>
+
+      <!-- Active / Outgoing Call Controls -->
+      <div id="call-active-controls" class="call-controls">
+        <button type="button" id="call-toggle-mic-btn" class="call-btn" aria-label="Mute microphone" title="Mute / Unmute">
+          <span>🎙️</span><small>Mic On</small>
+        </button>
+        <button type="button" id="call-toggle-cam-btn" class="call-btn" aria-label="Toggle camera" title="Camera On / Off">
+          <span>📹</span><small>Cam On</small>
+        </button>
+        <button type="button" id="call-screen-btn" class="call-btn" aria-label="Share screen" title="Share Screen">
+          <span>🖥️</span><small>Share</small>
+        </button>
+        <button type="button" id="call-solo-preview-btn" class="call-btn call-btn-accent" hidden title="Simulate peer answer for single-tab demo">
+          <span>⚡</span><small>Demo Connect</small>
+        </button>
+        <button type="button" id="call-end-btn" class="call-btn call-btn-end" aria-label="End call" title="End Call">
+          <span>📵</span><small>End</small>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 10. CSE444 Architecture Inspector Modal -->
+  <dialog id="architecture-dialog" class="fb-dialog arch-dialog" closedby="any" aria-labelledby="arch-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h1 id="arch-dialog-title">CSE444 Architecture &amp; Design Patterns</h1>
+        <p class="dialog-subtitle">Live runtime inspection of our SQLite database &amp; implemented patterns</p>
+      </div>
+      <button type="button" class="dialog-close-btn" data-close-dialog="architecture-dialog" aria-label="Close">✕</button>
+    </div>
+    <div id="arch-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- 11. Forgotten Password Info Modal -->
+  <dialog id="forgot-dialog" class="fb-dialog" closedby="any" aria-labelledby="forgot-dialog-title">
+    <div class="dialog-header centered-header">
+      <h1 id="forgot-dialog-title">Demo Account Recovery</h1>
+      <button type="button" class="dialog-close-btn" data-close-dialog="forgot-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p>This local SQLite demo comes with two pre-configured accounts ready for immediate testing:</p>
+      <ul class="recovery-list">
+        <li><strong>Spriha Ghosh:</strong> <code>spriha@facebook.demo</code> / <code>demo1234</code></li>
+        <li><strong>Puja Sen:</strong> <code>puja@facebook.demo</code> / <code>demo1234</code></li>
+      </ul>
+      <p>You can also click either profile photo on the left side of the login screen for instant 1-click sign-in, or click <strong>Create new account</strong> to register your own user in SQLite.</p>
+      <button type="button" class="btn-fb-primary btn-lg" data-close-dialog="forgot-dialog">Got it</button>
+    </div>
+  </dialog>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/rtc.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

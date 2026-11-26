@@ -1,0 +1,20 @@
+node_modules/
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+public/uploads/avatars/*
+public/uploads/posts/*
+public/uploads/chat/*
+public/uploads/stories/*
+public/uploads/covers/*
+!public/uploads/posts/.gitkeep
+!public/uploads/chat/.gitkeep
+!public/uploads/stories/.gitkeep
+!public/uploads/covers/.gitkeep
+!public/uploads/avatars/demo-spriha.jpg
+!public/uploads/avatars/demo-puja.jpg
+WhatsApp Image *.jpeg
+.env
+*.log
+.DS_Store
+Thumbs.db

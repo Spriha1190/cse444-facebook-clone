@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSE444 Project Report — Social Media Platform (Facebook Clone)</title>
+  <style>
+    :root { --blue: #1877f2; --ink: #111827; --muted: #4b5563; --line: #d1d5db; --bg: #f9fafb; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink); background: #eef2f7; line-height: 1.62;
+    }
+    .toolbar {
+      position: sticky; top: 0; background: #1877f2; color: #fff;
+      padding: 10px 24px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .toolbar button {
+      background: #fff; color: #1877f2; border: none; border-radius: 6px;
+      padding: 8px 16px; font-weight: 700; cursor: pointer;
+    }
+    .page {
+      max-width: 880px; margin: 24px auto 48px; background: #fff;
+      padding: 52px 58px; border-radius: 10px; box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    .cover {
+      text-align: center; border-bottom: 3px solid var(--blue);
+      padding-bottom: 32px; margin-bottom: 36px;
+    }
+    .course-pill {
+      display: inline-block; background: #e7f3ff; color: var(--blue);
+      font-weight: 700; padding: 5px 14px; border-radius: 999px; font-size: 13px; letter-spacing: 0.5px;
+    }
+    .cover h1 { margin: 16px 0 8px; font-size: 32px; color: #0f172a; }
+    .cover h2 { margin: 0 0 22px; font-size: 18px; font-weight: 500; color: var(--muted); }
+    .meta-table { width: 100%; max-width: 560px; margin: 0 auto; border-collapse: collapse; text-align: left; }
+    .meta-table td { padding: 7px 12px; border: 1px solid var(--line); font-size: 14px; }
+    .meta-table td:first-child { font-weight: 700; background: var(--bg); width: 40%; }
+    h2.sec {
+      color: var(--blue); border-bottom: 1px solid var(--line);
+      padding-bottom: 6px; margin-top: 34px; font-size: 21px;
+    }
+    h3 { margin-top: 18px; font-size: 16px; color: #0f172a; }
+    table.data-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+    table.data-table th, table.data-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    table.data-table th { background: #e7f3ff; color: #0d47a1; }
+    code { background: #f3f4f6; padding: 2px 5px; border-radius: 4px; font-size: 12.5px; }
+    .arch-diagram {
+      margin: 18px 0; padding: 18px; border: 1px solid var(--line);
+      border-radius: 8px; background: var(--bg);
+    }
+    .qa-item {
+      background: var(--bg); border-left: 4px solid var(--blue);
+      padding: 10px 14px; margin: 10px 0; border-radius: 0 6px 6px 0;
+    }
+    .qa-item strong { display: block; margin-bottom: 4px; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .page { margin: 0; box-shadow: none; padding: 12px 18px; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>CSE444 Project Report</strong> — Print-Ready Academic Format</span>
+    <button type="button" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+
+  <article class="page">
+    <header class="cover">
+      <span class="course-pill">CSE444 · SOFTWARE ARCHITECTURE &amp; DESIGN PATTERN</span>
+      <h1>Social Media Platform (Facebook Clone)</h1>
+      <h2>Full-Stack Content Management, Real-Time Messenger &amp; WebRTC Calling Architecture</h2>
+      <table class="meta-table">
+        <tr><td>Course Code &amp; Name</td><td>CSE444 — Software Architecture &amp; Design Pattern</td></tr>
+        <tr><td>Project Option</td><td>Alternative Project — Social Media Platform (Similar to Facebook)</td></tr>
+        <tr><td>Submitted By</td><td>Spriha Ghosh Puja (Department of CSE, Daffodil International University)</td></tr>
+        <tr><td>GitHub Repository</td><td><a href="https://github.com/Spriha1190/cse444-facebook-clone">https://github.com/Spriha1190/cse444-facebook-clone</a></td></tr>
+        <tr><td>Technology Stack</td><td>Node.js, Express, SQLite Local Store, Socket.IO, WebRTC, HTML5/CSS3/JS</td></tr>
+        <tr><td>Design Patterns Applied</td><td>Singleton, Adapter, Repository, Factory Method, Observer, Strategy, Middleware, Facade</td></tr>
+      </table>
+    </header>
+
+    <h2 class="sec">1. Abstract &amp; Objectives</h2>
+    <p>
+      This report documents the software architecture, database modeling, design patterns, and full-stack implementation
+      of a Facebook-inspired Social Media Platform built for <strong>CSE444</strong>. The system enables users to create
+      accounts, sign in via Facebook-style credentials or pre-seeded demo profiles, upload and manage text, photo, and video
+      content, customize profile and cover photos, publish 24-hour stories, build friendships, exchange real-time emoji and
+      media messages, and place peer-to-peer WebRTC voice and video calls—all backed by a persistent local SQLite store.
+    </p>
+
+    <h2 class="sec">2. Layered &amp; Event-Driven System Architecture</h2>
+    <div class="arch-diagram">
+      <svg viewBox="0 0 760 320" width="100%" aria-label="Layered and Event-Driven System Architecture Diagram">
+        <rect x="10" y="10" width="740" height="68" rx="8" fill="#e7f3ff" stroke="#1877f2" stroke-width="2"/>
+        <text x="380" y="34" text-anchor="middle" font-weight="700" fill="#0d47a1" font-size="14">Presentation Layer — Browser SPA (HTML5 / CSS3 / Modular ES6)</text>
+        <text x="380" y="56" text-anchor="middle" fill="#1e3a8a" font-size="12">Facebook Views · ApiClient (Facade) · WebRTCFacade (P2P Audio/Video + Canvas Fallback) · Socket.IO Client</text>
+
+        <line x1="250" y1="78" x2="250" y2="108" stroke="#1877f2" stroke-width="2"/>
+        <line x1="560" y1="78" x2="560" y2="108" stroke="#7c3aed" stroke-width="2"/>
+
+        <rect x="10" y="108" width="465" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="242" y="132" text-anchor="middle" font-weight="700" fill="#166534" font-size="14">Application &amp; Service Layer (Express REST API)</text>
+        <text x="242" y="154" text-anchor="middle" fill="#14532d" font-size="11.5">Chain of Responsibility (Auth / Error) · MediaUploadFactory · NotificationFactory</text>
+        <text x="242" y="176" text-anchor="middle" fill="#14532d" font-size="11.5">AuthService · SocialService · FeedRankingStrategy (Recent / Top / Friends)</text>
+
+        <rect x="495" y="108" width="255" height="92" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="622" y="132" text-anchor="middle" font-weight="700" fill="#5b21b6" font-size="14">Event-Driven Real-Time Layer</text>
+        <text x="622" y="154" text-anchor="middle" fill="#4c1d95" font-size="11.5">DomainEventBus (Observer / Pub-Sub)</text>
+        <text x="622" y="176" text-anchor="middle" fill="#4c1d95" font-size="11.5">SocketServer: Presence, Chat, WebRTC</text>
+
+        <line x1="475" y1="154" x2="495" y2="154" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="250" y1="200" x2="250" y2="230" stroke="#16a34a" stroke-width="2"/>
+        <line x1="622" y1="200" x2="622" y2="230" stroke="#7c3aed" stroke-width="2"/>
+
+        <rect x="10" y="230" width="740" height="76" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+        <text x="380" y="255" text-anchor="middle" font-weight="700" fill="#9a3412" font-size="14">Data Access &amp; Persistence Layer (Repository + Singleton + Adapter)</text>
+        <text x="380" y="276" text-anchor="middle" fill="#7c2d12" font-size="12">7 Repositories (User, Post, Friendship, Message, Story, Notification, CallLog)</text>
+        <text x="380" y="295" text-anchor="middle" fill="#7c2d12" font-size="12">DatabaseManager Singleton (node:sqlite / sql.js Adapter) → data/facebook_clone.sqlite + public/uploads/</text>
+      </svg>
+    </div>
+
+    <h2 class="sec">3. Eight Implemented Design Patterns</h2>
+    <table class="data-table">
+      <thead>
+        <tr><th>#</th><th>Pattern</th><th>Category</th><th>Code Location</th><th>Architectural Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Singleton</strong></td><td>Creational</td><td><code>src/config/DatabaseManager.js</code></td><td>Single shared SQLite handle &amp; schema initialization</td></tr>
+        <tr><td>2</td><td><strong>Adapter</strong></td><td>Structural</td><td><code>src/config/DatabaseManager.js</code></td><td>Unifies native <code>node:sqlite</code> &amp; <code>sql.js</code> WASM</td></tr>
+        <tr><td>3</td><td><strong>Repository</strong></td><td>Architectural</td><td><code>src/repositories/*.js</code></td><td>Encapsulates parameterized SQL across 7 domain modules</td></tr>
+        <tr><td>4</td><td><strong>Factory Method</strong></td><td>Creational</td><td><code>src/patterns/MediaUploadFactory.js</code><br><code>NotificationFactory.js</code></td><td>Produces domain-specific Multer uploaders &amp; notification payloads</td></tr>
+        <tr><td>5</td><td><strong>Observer (Pub/Sub)</strong></td><td>Behavioral</td><td><code>src/patterns/EventBus.js</code><br><code>src/realtime/SocketServer.js</code></td><td>Decouples services from live Socket.IO pushes &amp; alerts</td></tr>
+        <tr><td>6</td><td><strong>Strategy</strong></td><td>Behavioral</td><td><code>src/patterns/FeedRankingStrategy.js</code></td><td>Runtime feed ranking (Most Recent, Top Posts, Friends First)</td></tr>
+        <tr><td>7</td><td><strong>Chain of Responsibility</strong></td><td>Behavioral</td><td><code>src/middleware/authMiddleware.js</code></td><td>Sequential security headers, token auth, uploads &amp; error handling</td></tr>
+        <tr><td>8</td><td><strong>Facade</strong></td><td>Structural</td><td><code>public/js/api.js</code>, <code>public/js/rtc.js</code></td><td>Clean client APIs over fetch/multipart &amp; WebRTC peer signaling</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec page-break">4. Relational SQLite Database Schema (13 Tables)</h2>
+    <table class="data-table">
+      <thead>
+        <tr><th>Table</th><th>Primary / Foreign Keys</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>users</code></td><td>PK <code>id</code>, UNIQUE <code>email</code></td><td>Accounts, scrypt password hashes, bio, work/edu, avatar &amp; cover paths</td></tr>
+        <tr><td><code>sessions</code></td><td>PK <code>token</code>, FK <code>user_id</code></td><td>Per-tab bearer sessions enabling multi-account side-by-side demos</td></tr>
+        <tr><td><code>posts</code></td><td>PK <code>id</code>, FK <code>user_id</code>, <code>shared_post_id</code></td><td>Text, colored status, photo, video, and shared posts with privacy flags</td></tr>
+        <tr><td><code>post_reactions</code></td><td>UNIQUE <code>(post_id, user_id)</code></td><td>7 Facebook reactions (Like, Love, Care, Haha, Wow, Sad, Angry)</td></tr>
+        <tr><td><code>comments</code> / <code>comment_likes</code></td><td>FK <code>post_id</code>, <code>user_id</code></td><td>Comments, nested replies, and comment likes</td></tr>
+        <tr><td><code>saved_posts</code></td><td>PK <code>(user_id, post_id)</code></td><td>User bookmarked posts</td></tr>
+        <tr><td><code>stories</code> / <code>story_views</code></td><td>FK <code>user_id</code>, <code>story_id</code></td><td>24-hour ephemeral image/video/text stories &amp; view tracking</td></tr>
+        <tr><td><code>friendships</code></td><td>UNIQUE <code>(requester_id, addressee_id)</code></td><td>Pending/accepted friend graph</td></tr>
+        <tr><td><code>messages</code></td><td>FK <code>sender_id</code>, <code>receiver_id</code></td><td>Real-time text, emoji, photo/video/voice attachments, reactions &amp; call pills</td></tr>
+        <tr><td><code>call_logs</code></td><td>FK <code>caller_id</code>, <code>callee_id</code></td><td>Voice/video call status (ringing, ended, missed, declined) &amp; duration</td></tr>
+        <tr><td><code>notifications</code></td><td>FK <code>user_id</code>, <code>actor_id</code></td><td>Unread/read activity alerts pushed live over Socket.IO</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec">5. Verification &amp; Testing Results</h2>
+    <ul>
+      <li><strong>Automated Integration Tests (<code>npm test</code>):</strong> 4/4 suites passed covering SQLite seeding, 2 demo logins, account signup, session isolation, photo &amp; video uploads, Strategy Pattern feed ranking, avatar/cover uploads, chat messages, emoji reactions, call logs, and architecture introspection.</li>
+      <li><strong>Live End-to-End Browser Verification:</strong> Verified 10 user flows in Chrome on <code>http://localhost:3000</code> with 0 console errors, 0 broken images, working WebM video upload/playback, working floating Messenger chat + emoji + Video Call modal, and verified Light/Dark theme switching.</li>
+    </ul>
+
+    <h2 class="sec">6. Instructor Presentation Q&amp;A Cheat Sheet</h2>
+    <div class="qa-item">
+      <strong>Q1: Why combine Layered Architecture with Event-Driven Pub/Sub?</strong>
+      Layered architecture keeps CRUD/media uploads clean and testable, while EventBus + Socket.IO pushes real-time chat, presence, notifications, and WebRTC signaling without coupling services to WebSockets.
+    </div>
+    <div class="qa-item">
+      <strong>Q2: How is the Strategy Pattern demonstrated live in the UI?</strong>
+      The News Feed includes a Strategy switcher bar (<em>Most Recent</em>, <em>Top Posts</em>, <em>Friends First</em>) backed by <code>FeedRankingContext</code> and three interchangeable strategy classes in <code>src/patterns/FeedRankingStrategy.js</code>.
+    </div>
+    <div class="qa-item">
+      <strong>Q3: How do Voice &amp; Video calls work without external paid APIs?</strong>
+      <code>WebRTCFacade</code> establishes direct browser-to-browser <code>RTCPeerConnection</code> streams using free STUN servers and our Socket.IO signaling server, with a synthetic Canvas+Audio fallback when hardware webcam/mic access is unavailable.
+    </div>
+    <div class="qa-item">
+      <strong>Q4: How are security and data integrity enforced in SQLite?</strong>
+      Salted <code>crypto.scryptSync</code> password hashing, timing-safe comparison, 100% parameterized SQL statements, foreign key cascades, strict MIME/file-size validation in <code>MediaUploadFactory</code>, and XSS-safe rendering via Sanitizer API / escaping.
+    </div>
+  </article>
+</body>
+</html>

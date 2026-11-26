@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3a0ca3"/>
+      <stop offset="45%" stop-color="#7209b7"/>
+      <stop offset="100%" stop-color="#f72585"/>
+    </linearGradient>
+    <radialGradient id="sun2" cx="82%" cy="35%" r="32%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="420" fill="url(#bg2)"/>
+  <rect width="1200" height="420" fill="url(#sun2)"/>
+  <path d="M0 330 Q 260 250 520 315 T 1200 280 L 1200 420 L 0 420 Z" fill="#ffffff" opacity="0.1"/>
+  <path d="M0 365 Q 360 300 720 355 T 1200 325 L 1200 420 L 0 420 Z" fill="#ffffff" opacity="0.14"/>
+  <g fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif">
+    <text x="68" y="148" font-size="18" font-weight="600" letter-spacing="3" opacity="0.82">CREATIVE STUDIO · DHAKA</text>
+    <text x="68" y="204" font-size="44" font-weight="800">Design · Code · Connect</text>
+  </g>
+</svg>

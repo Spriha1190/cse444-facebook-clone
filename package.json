@@ -1,0 +1,37 @@
+{
+  "name": "facebook-clone-cse444",
+  "version": "1.0.0",
+  "description": "CSE444 Software Architecture & Design Pattern - Full-Stack Social Media Platform (Facebook Clone) with SQLite, Real-Time Messenger, Emoji Reactions, Photo/Video Uploads, and WebRTC Voice & Video Calling",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "social-media",
+    "facebook-clone",
+    "cse444",
+    "software-architecture",
+    "design-patterns",
+    "sqlite",
+    "webrtc",
+    "socket.io",
+    "express"
+  ],
+  "author": "Spriha Ghosh",
+  "license": "MIT",
+  "dependencies": {
+    "compression": "^1.8.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.1",
+    "sql.js": "^1.13.0"
+  }
+}
