@@ -5,8 +5,9 @@
 |---|---|
 | **Course Code & Title** | CSE444 — Software Architecture & Design Pattern |
 | **Project Title** | Social Media Platform (Similar to Facebook) |
-| **Student Name** | Spriha Ghosh Puja |
+| **Student Name** | Spriha Ghosh Puja (ID: `0242310005101302`, Section: `64_L`) |
 | **GitHub Repository** | https://github.com/Spriha1190/cse444-facebook-clone |
+| **Live Application** | https://cse444-facebook-clone.vercel.app/ |
 | **Department** | Department of Computer Science & Engineering (CSE) |
 | **Institution** | Daffodil International University (DIU) |
 | **Technology Stack** | Node.js, Express.js, SQLite (`node:sqlite` + `sql.js`), Socket.IO, WebRTC, Vanilla HTML5/CSS3/ES6 |

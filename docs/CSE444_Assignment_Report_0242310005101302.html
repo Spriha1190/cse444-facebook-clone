@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSE444 Assignment Report — Spriha Ghosh Puja (0242310005101302)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e5e7eb;
+      color: #111111;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 10.7pt;
+      line-height: 1.46;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      margin: 12px auto;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Page 1: Cover Page Image */
+    .cover-sheet {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12mm 14mm 16mm 14mm;
+    }
+
+    .cover-img-wrap {
+      width: 100%;
+      height: 258mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Inner Content Pages (Pages 2-5) */
+    .content-sheet {
+      padding: 20mm 22mm 22mm 22mm;
+    }
+
+    .page-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10.5mm;
+      text-align: center;
+      font-size: 9.8pt;
+      color: #222222;
+      font-family: "Times New Roman", Times, Georgia, serif;
+    }
+
+    .page-footer strong,
+    .page-num {
+      font-size: 10.4pt;
+    }
+
+    h2.section-title {
+      font-size: 15.5pt;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #000000;
+      line-height: 1.25;
+    }
+
+    h2.section-title.spaced {
+      margin-top: 18px;
+    }
+
+    h3.sub-title {
+      font-size: 12.2pt;
+      font-weight: 700;
+      margin: 14px 0 7px 0;
+      color: #000000;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0 0 9px 0;
+      text-align: justify;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 9.4pt;
+      background: #f3f4f6;
+      padding: 0.5px 3.5px;
+      border-radius: 2px;
+      color: #111111;
+    }
+
+    /* Academic Black-Header Tables matching sample 1580 */
+    table.acad-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px 0;
+      font-size: 9.8pt;
+      line-height: 1.38;
+    }
+
+    table.acad-table thead th {
+      background: #0a0a0a;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #0a0a0a;
+    }
+
+    table.acad-table tbody td {
+      padding: 7px 9px;
+      vertical-align: top;
+      border-bottom: 1px solid #d4d4d8;
+      text-align: left;
+    }
+
+    table.acad-table tbody tr:nth-child(even) td {
+      background: #f5f5f5;
+    }
+
+    table.acad-table tbody tr:last-child td {
+      border-bottom: 1.5px solid #404040;
+    }
+
+    .col-bold {
+      font-weight: 700;
+      color: #000000;
+    }
+
+    /* Figures */
+    .figure-box {
+      margin: 0 0 10px 0;
+      text-align: center;
+    }
+
+    .page-3 table.acad-table thead th,
+    .page-3 table.acad-table tbody td {
+      padding: 5.5px 9px;
+    }
+
+    .page-3 h2.section-title.spaced {
+      margin-top: 12px;
+    }
+
+    .figure-caption {
+      margin-top: 5px;
+      font-size: 9.8pt;
+      font-style: italic;
+      color: #222222;
+      text-align: center;
+    }
+
+    /* Numbered Feature List */
+    ol.feature-list {
+      margin: 4px 0 12px 0;
+      padding-left: 19px;
+    }
+
+    ol.feature-list li {
+      margin-bottom: 6px;
+      text-align: justify;
+    }
+
+    .links-block {
+      margin-top: 14px;
+      font-size: 10.6pt;
+      line-height: 1.65;
+    }
+
+    .links-block a {
+      color: #000000;
+      text-decoration: none;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff;
+      }
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: COVER PAGE ==================== -->
+  <section class="sheet cover-sheet">
+    <div class="cover-img-wrap">
+      <img src="cover_page_spriha.jpg" alt="DIU Assignment Cover Page — Spriha Ghosh Puja (ID: 0242310005101302)">
+    </div>
+    <div class="page-footer">Page <span class="page-num">1</span> of 5</div>
+  </section>
+
+  <!-- ==================== PAGE 2: INTRODUCTION, STACK & ARCHITECTURE ==================== -->
+  <section class="sheet content-sheet">
+    <h2 class="section-title">1. Introduction</h2>
+    <p>
+      <strong>FaceConnect</strong> is a full-stack social media web application developed for the course
+      <strong>CSE444 (Software Architecture and Design Pattern)</strong>. Modeled after core Facebook workflows,
+      the platform focuses on user content uploading, sharing, management, real-time delivery, and peer-to-peer
+      communication—covering account creation, two pre-seeded demo login profiles, photo and video publishing,
+      profile and cover customization, 24-hour stories, friend management, live emoji messaging, and WebRTC
+      voice and video calling.
+    </p>
+    <p>
+      The primary engineering objective of this project was to build a complete, responsive, and cloud-deployed
+      social platform backed by a local <strong>SQLite</strong> relational store while strictly organizing the
+      codebase using classical software architecture layers and GoF design patterns. By combining a modular
+      Node.js/Express REST API with an event-driven pub-sub layer and a dual runtime adapter (supporting both
+      local Socket.IO persistence and Vercel serverless HTTP polling), the application stays maintainable,
+      extensible, and easy to verify end-to-end.
+    </p>
+
+    <h3 class="sub-title">1.1 Technology Stack</h3>
+    <table class="acad-table">
+      <thead>
+        <tr>
+          <th style="width: 21%;">Component</th>
+          <th style="width: 29%;">Technology Used</th>
+          <th style="width: 50%;">Purpose in Project</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-bold">Frontend</td>
+          <td>HTML5, CSS3, Vanilla ES6+ SPA</td>
+          <td>Handles multi-view navigation (Feed, Profile, Friends, Watch, Saved, Messenger), light/dark themes, and client state.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Real-Time &amp; Calls</td>
+          <td>Socket.IO, WebRTC, HTTP Polling</td>
+          <td>Powers live floating chat windows, emoji reactions, typing/online indicators, and peer-to-peer voice &amp; video calls.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Backend Server</td>
+          <td>Node.js 22, Express.js, Multer v2</td>
+          <td>Exposes layered REST endpoints, serves Vercel serverless entry (<code>api/index.js</code>), and processes image/video uploads.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Database</td>
+          <td>SQLite (<code>node:sqlite</code> / <code>sql.js</code>)</td>
+          <td>Stores users, sessions, posts, reactions, comments, stories, friendships, messages, call logs, and notifications.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Security &amp; Auth</td>
+          <td><code>crypto.scryptSync</code>, HMAC-SHA256, Helmet</td>
+          <td>Secures passwords with salted scrypt hashes, issues stateless multi-instance tokens, and enforces XSS/SQLi safety.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Deployment</td>
+          <td>GitHub and Vercel</td>
+          <td>Hosts source code (<code>Spriha1190/cse444-facebook-clone</code>) and deploys the live HTTPS application on push.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-title spaced">2. System Architecture</h2>
+    <p>
+      FaceConnect follows a <strong>Layered N-Tier Architecture</strong> paired with an <strong>Event-Driven
+      Publish-Subscribe</strong> backbone. The presentation layer in <code>public/</code> communicates over HTTPS
+      through client facades (<code>public/js/api.js</code> and <code>public/js/rtc.js</code>) to the Express
+      application tier in <code>src/</code>. Incoming requests pass sequentially through middleware before reaching
+      <code>src/controllers/apiRouter.js</code>, domain services (<code>src/services/</code>), and seven SQLite
+      repositories (<code>src/repositories/</code>). In serverless environments (<code>api/index.js</code>), static
+      assets are served directly from Vercel's Edge CDN while dynamic state is persisted cleanly via SQLite and
+      stateless HMAC session validation.
+    </p>
+
+    <div class="page-footer">Page <span class="page-num">2</span> of 5</div>
+  </section>
+
+  <!-- ==================== PAGE 3: ARCHITECTURE DIAGRAM, DESIGN PATTERNS & DB INTRO ==================== -->
+  <section class="sheet content-sheet page-3">
+    <div class="figure-box">
+      <svg viewBox="0 0 740 198" width="100%" aria-label="Layered and Event-Driven Architecture of FaceConnect">
+        <!-- Client Tier -->
+        <rect x="6" y="8" width="212" height="182" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+        <text x="112" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#000000">Client Tier (Browser SPA)</text>
+        <line x1="6" y1="36" x2="218" y2="36" stroke="#111111" stroke-width="1"/>
+        <rect x="20" y="48" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="112" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">Facebook UI Views &amp; Modals</text>
+        <rect x="20" y="94" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="112" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">ApiClient &amp; WebRTCFacade</text>
+        <rect x="20" y="140" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="112" y="161" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">Socket.IO / HTTP Polling Client</text>
+
+        <!-- Arrows Client -> App -->
+        <line x1="218" y1="65" x2="262" y2="65" stroke="#111111" stroke-width="1.2"/>
+        <polygon points="262,65 256,61.5 256,68.5" fill="#111111"/>
+        <text x="240" y="58" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#222222">HTTPS</text>
+        <line x1="264" y1="138" x2="220" y2="138" stroke="#111111" stroke-width="1.2"/>
+        <polygon points="218,138 224,134.5 224,141.5" fill="#111111"/>
+        <text x="240" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#222222">WS / Poll</text>
+
+        <!-- Application Tier -->
+        <rect x="264" y="8" width="212" height="182" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+        <text x="370" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#000000">Application Tier (Express)</text>
+        <line x1="264" y1="36" x2="476" y2="36" stroke="#111111" stroke-width="1"/>
+        <rect x="278" y="48" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="370" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">Auth, Multer &amp; Error Pipeline</text>
+        <rect x="278" y="94" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="370" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">Services &amp; FeedRankingStrategy</text>
+        <rect x="278" y="140" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="370" y="161" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">DomainEventBus &amp; SocketServer</text>
+
+        <!-- Arrows App -> Data -->
+        <line x1="476" y1="65" x2="520" y2="65" stroke="#111111" stroke-width="1.2"/>
+        <polygon points="520,65 514,61.5 514,68.5" fill="#111111"/>
+        <text x="498" y="58" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#222222">SQL</text>
+        <line x1="522" y1="138" x2="478" y2="138" stroke="#111111" stroke-width="1.2"/>
+        <polygon points="476,138 482,134.5 482,141.5" fill="#111111"/>
+        <text x="498" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#222222">JSON/Media</text>
+
+        <!-- Data Tier -->
+        <rect x="522" y="8" width="212" height="182" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+        <text x="628" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#000000">Data Tier (SQLite &amp; Disk)</text>
+        <line x1="522" y1="36" x2="734" y2="36" stroke="#111111" stroke-width="1"/>
+        <rect x="536" y="48" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="628" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">7 Domain Repositories</text>
+        <rect x="536" y="94" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="628" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">DatabaseManager (Singleton/SQLite)</text>
+        <rect x="536" y="140" width="184" height="34" fill="#fafafa" stroke="#222222" stroke-width="1"/>
+        <text x="628" y="161" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" fill="#111111">Uploads Store (Photos / Videos)</text>
+      </svg>
+      <div class="figure-caption">Figure 1: Layered and event-driven architecture of FaceConnect.</div>
+    </div>
+
+    <h2 class="section-title">3. Software Design Patterns Applied</h2>
+    <p>
+      Eight classical and architectural design patterns were implemented across the backend and frontend so that
+      persistence, media validation, feed sorting, and real-time notifications remain loosely coupled and reusable.
+    </p>
+    <table class="acad-table">
+      <thead>
+        <tr>
+          <th style="width: 21%;">Design Pattern</th>
+          <th style="width: 27%;">Where It Is Used</th>
+          <th style="width: 52%;">How It Works in FaceConnect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-bold">Singleton &amp;<br>Adapter</td>
+          <td><code>src/config/<br>DatabaseManager.js</code></td>
+          <td>Maintains one shared SQLite instance and adapts native <code>node:sqlite</code> and <code>sql.js</code> WASM behind one unified SQL API.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Repository</td>
+          <td><code>src/repositories/*.js</code><br>(7 repositories)</td>
+          <td>Encapsulates all parameterized SQLite queries and joins across <code>User</code>, <code>Post</code>, <code>Friendship</code>, <code>Message</code>, <code>Story</code>, <code>Notification</code>, and <code>CallLog</code>.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Factory Method</td>
+          <td><code>src/patterns/<br>MediaUploadFactory.js</code><br><code>NotificationFactory.js</code></td>
+          <td>Constructs domain-specific Multer uploaders (avatar, cover, post, story, chat) and standardized notification records.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Observer<br>(Pub / Sub)</td>
+          <td><code>src/patterns/EventBus.js</code><br><code>src/realtime/SocketServer.js</code></td>
+          <td><code>SocialService</code> publishes domain events to <code>DomainEventBus</code>; <code>SocketServer</code> subscribes to broadcast live updates.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Strategy</td>
+          <td><code>src/patterns/<br>FeedRankingStrategy.js</code></td>
+          <td>Dynamically switches News Feed ranking at runtime between <em>Most Recent</em>, <em>Top Posts</em>, and <em>Friends First</em>.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Chain of<br>Responsibility</td>
+          <td><code>src/middleware/<br>authMiddleware.js</code></td>
+          <td>Processes HTTP requests sequentially through security headers, HMAC/SQLite token verification, uploads, and centralized error handling.</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Facade</td>
+          <td><code>public/js/api.js</code><br><code>public/js/rtc.js</code></td>
+          <td>Wraps REST/multipart uploads and WebRTC peer signaling (with Canvas+Audio fallback) behind clean client methods.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-title spaced">4. Database and Storage Design</h2>
+    <p>
+      The local SQLite database (<code>data/facebook_clone.sqlite</code> locally, or <code>/tmp/fb-data/facebook_clone.sqlite</code>
+      on Vercel serverless) runs with <code>PRAGMA foreign_keys = ON</code> and Write-Ahead Logging (<code>WAL</code>) across
+      14 relational tables. All foreign keys enforce <code>ON DELETE CASCADE</code> (and <code>SET NULL</code> for shared
+      posts) so deleting a post or user removes dependent reactions, comments, and notifications cleanly.
+    </p>
+
+    <div class="page-footer">Page <span class="page-num">3</span> of 5</div>
+  </section>
+
+  <!-- ==================== PAGE 4: DATABASE ERD, CORE FEATURES & DEPLOYMENT INTRO ==================== -->
+  <section class="sheet content-sheet">
+    <div class="figure-box">
+      <svg viewBox="0 0 740 176" width="100%" aria-label="Relational SQLite schema and media storage integration">
+        <!-- users -->
+        <rect x="10" y="10" width="160" height="106" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+        <rect x="10" y="10" width="160" height="22" fill="#f3f4f6" stroke="#111111" stroke-width="1.2"/>
+        <text x="90" y="25" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#000">users</text>
+        <text x="18" y="45" font-family="Consolas, monospace" font-size="9" fill="#111">PK id (INTEGER)</text>
+        <text x="18" y="59" font-family="Consolas, monospace" font-size="9" fill="#111">full_name, email (UNIQUE)</text>
+        <text x="18" y="73" font-family="Consolas, monospace" font-size="9" fill="#111">password_hash, bio, work</text>
+        <text x="18" y="87" font-family="Consolas, monospace" font-size="9" fill="#111">avatar_url, cover_url</text>
+        <text x="18" y="101" font-family="Consolas, monospace" font-size="9" fill="#111">is_demo, last_seen</text>
+
+        <!-- Storage box below users -->
+        <rect x="10" y="126" width="160" height="44" fill="#fafafa" stroke="#222222" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="90" y="142" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#111">Media Storage (uploads/)</text>
+        <text x="90" y="155" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#333">avatars/, covers/, posts/,</text>
+        <text x="90" y="165" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" fill="#333">stories/, chat/ (<= 60MB)</text>
+
+        <!-- posts -->
+        <rect x="220" y="10" width="176" height="106" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+        <rect x="220" y="10" width="176" height="22" fill="#f3f4f6" stroke="#111111" stroke-width="1.2"/>
+        <text x="308" y="25" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#000">posts</text>
+        <text x="228" y="45" font-family="Consolas, monospace" font-size="9" fill="#111">PK id (INTEGER)</text>
+        <text x="228" y="59" font-family="Consolas, monospace" font-size="9" fill="#111">FK user_id -> users.id</text>
+        <text x="228" y="73" font-family="Consolas, monospace" font-size="9" fill="#111">content, feeling, privacy</text>
+        <text x="228" y="87" font-family="Consolas, monospace" font-size="9" fill="#111">media_url, media_type</text>
+        <text x="228" y="101" font-family="Consolas, monospace" font-size="9" fill="#111">FK shared_post_id, created_at</text>
+
+        <!-- stories / friendships box -->
+        <rect x="220" y="126" width="176" height="44" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+        <text x="308" y="142" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#000">stories &amp; friendships</text>
+        <text x="308" y="155" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" fill="#111">stories(user_id, media_url)</text>
+        <text x="308" y="166" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" fill="#111">friendships(req_id, addr_id)</text>
+
+        <!-- post_reactions -->
+        <rect x="446" y="10" width="142" height="76" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+        <rect x="446" y="10" width="142" height="20" fill="#f3f4f6" stroke="#111111" stroke-width="1.2"/>
+        <text x="517" y="24" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#000">post_reactions</text>
+        <text x="454" y="43" font-family="Consolas, monospace" font-size="8.7" fill="#111">PK id, FK post_id</text>
+        <text x="454" y="57" font-family="Consolas, monospace" font-size="8.7" fill="#111">FK user_id</text>
+        <text x="454" y="71" font-family="Consolas, monospace" font-size="8.7" fill="#111">reaction_type (7 kinds)</text>
+
+        <!-- comments -->
+        <rect x="446" y="96" width="142" height="74" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+        <rect x="446" y="96" width="142" height="20" fill="#f3f4f6" stroke="#111111" stroke-width="1.2"/>
+        <text x="517" y="110" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#000">comments</text>
+        <text x="454" y="129" font-family="Consolas, monospace" font-size="8.7" fill="#111">PK id, FK post_id</text>
+        <text x="454" y="143" font-family="Consolas, monospace" font-size="8.7" fill="#111">FK user_id, content</text>
+        <text x="454" y="157" font-family="Consolas, monospace" font-size="8.7" fill="#111">+ comment_likes</text>
+
+        <!-- messages & call_logs -->
+        <rect x="602" y="10" width="130" height="76" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+        <rect x="602" y="10" width="130" height="20" fill="#f3f4f6" stroke="#111111" stroke-width="1.2"/>
+        <text x="667" y="24" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#000">messages</text>
+        <text x="608" y="43" font-family="Consolas, monospace" font-size="8.6" fill="#111">FK sender_id, rec_id</text>
+        <text x="608" y="57" font-family="Consolas, monospace" font-size="8.6" fill="#111">content, msg_type</text>
+        <text x="608" y="71" font-family="Consolas, monospace" font-size="8.6" fill="#111">media_url, reaction</text>
+
+        <rect x="602" y="96" width="130" height="74" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+        <rect x="602" y="96" width="130" height="20" fill="#f3f4f6" stroke="#111111" stroke-width="1.2"/>
+        <text x="667" y="110" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#000">calls &amp; alerts</text>
+        <text x="608" y="129" font-family="Consolas, monospace" font-size="8.5" fill="#111">call_logs(voice/vid)</text>
+        <text x="608" y="143" font-family="Consolas, monospace" font-size="8.5" fill="#111">notifications(is_read)</text>
+        <text x="608" y="157" font-family="Consolas, monospace" font-size="8.5" fill="#111">sessions &amp; saved</text>
+
+        <!-- Connectors -->
+        <line x1="170" y1="54" x2="220" y2="54" stroke="#111111" stroke-width="1.1"/>
+        <polygon points="220,54 214,51 214,57" fill="#111111"/>
+        <text x="195" y="49" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2">1 : N</text>
+
+        <line x1="170" y1="148" x2="200" y2="148" stroke="#111111" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="200" y1="148" x2="200" y2="85" stroke="#111111" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="200" y1="85" x2="220" y2="85" stroke="#111111" stroke-width="1" stroke-dasharray="3,2"/>
+        <polygon points="220,85 214,82 214,88" fill="#111111"/>
+        <text x="195" y="160" text-anchor="middle" font-family="Arial, sans-serif" font-size="8">URL</text>
+
+        <line x1="396" y1="45" x2="446" y2="45" stroke="#111111" stroke-width="1.1"/>
+        <polygon points="446,45 440,42 440,48" fill="#111111"/>
+        <text x="421" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2">1 : N</text>
+
+        <line x1="396" y1="70" x2="420" y2="70" stroke="#111111" stroke-width="1.1"/>
+        <line x1="420" y1="70" x2="420" y2="132" stroke="#111111" stroke-width="1.1"/>
+        <line x1="420" y1="132" x2="446" y2="132" stroke="#111111" stroke-width="1.1"/>
+        <polygon points="446,132 440,129 440,135" fill="#111111"/>
+        <text x="433" y="126" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2">1 : N</text>
+      </svg>
+      <div class="figure-caption">Figure 2: Relational SQLite database schema and media storage integration.</div>
+    </div>
+
+    <p>
+      When a user uploads an avatar, cover photo, story, post image/video, or chat voice note,
+      <code>MediaUploadFactory</code> validates the MIME type and byte limit, writes a uniquely named file under
+      <code>uploads/</code>, and stores its public URL in SQLite (<code>users.avatar_url</code>,
+      <code>users.cover_url</code>, <code>posts.media_url</code>, or <code>messages.media_url</code>).
+    </p>
+
+    <h2 class="section-title spaced">5. Core Implemented Features</h2>
+    <p>
+      The application satisfies every functional requirement for content creation, management, delivery, and
+      interactive social communication:
+    </p>
+    <ol class="feature-list">
+      <li>
+        <strong>Authentication, Sign Up &amp; 2 Demo Profiles:</strong> A Facebook-style login page displays two
+        1-click demo profile photo cards (<strong>Spriha Ghosh</strong> and <strong>Puja Sen</strong>) alongside
+        email/password sign-in and a registration modal persisted in SQLite. Per-tab <code>sessionStorage</code>
+        and HMAC-SHA256 tokens allow testing two accounts side-by-side simultaneously.
+      </li>
+      <li>
+        <strong>Content Uploading (Photos, Videos, Text &amp; Stories):</strong> Users publish rich text statuses,
+        colored gradient posts, feelings, photo posts, and playable MP4/WebM videos (plus a 1-click Watch Demo Clip
+        recorder), alongside 24-hour image/video/text Stories with view counts and emoji replies.
+      </li>
+      <li>
+        <strong>News Feed Delivery, Strategy Sorting &amp; Global Search:</strong> The home feed supports live
+        ranking switching via the Strategy Pattern (<em>Most Recent</em>, <em>Top Posts</em>, <em>Friends First</em>)
+        and instant search filtering across users and post content.
+      </li>
+      <li>
+        <strong>Social Interactions &amp; Content Management:</strong> Includes a 7-reaction tray (Like, Love,
+        Care, Haha, Wow, Sad, Angry), comments with likes, quoted post sharing, Saved bookmarks, privacy
+        controls (Public, Friends, Only me), and owner-restricted post editing and deletion.
+      </li>
+      <li>
+        <strong>Profile &amp; Cover Customization:</strong> On the Profile page, users can upload and preview a new
+        profile picture and cover photo (optionally shared to the feed), edit bio/work/education/location details,
+        and browse dedicated <em>Posts</em>, <em>About</em>, <em>Friends</em>, <em>Photos</em>, and <em>Videos</em> tabs.
+      </li>
+      <li>
+        <strong>Real-Time Messenger, Emojis &amp; WebRTC Voice/Video Calls:</strong> Docked floating chat popups
+        and a 3-pane Messenger view provide categorized emoji pickers, media/voice-note attachments, typing &amp;
+        online indicators, and peer-to-peer WebRTC voice &amp; video calling (with automatic synthetic camera/audio
+        <em>Demo Connect</em> fallback and persistent SQLite call logs).
+      </li>
+    </ol>
+
+    <h2 class="section-title spaced">6. Deployment, Testing, and Conclusion</h2>
+    <h3 class="sub-title">6.1 Source Control and Live Deployment</h3>
+    <p>
+      The complete project source code is hosted in the public GitHub repository at
+      <code>https://github.com/Spriha1190/cse444-facebook-clone</code> and connected to Vercel for continuous
+      deployment. Static assets are served via Vercel's Edge CDN while dynamic API endpoints and SQLite operations
+      execute seamlessly through the serverless adapter in <code>api/index.js</code> and <code>vercel.json</code>.
+    </p>
+
+    <div class="page-footer">Page <span class="page-num">4</span> of 5</div>
+  </section>
+
+  <!-- ==================== PAGE 5: TESTING SUMMARY, CONCLUSION & LINKS ==================== -->
+  <section class="sheet content-sheet">
+    <p>
+      Cross-instance stateless authentication using signed HMAC-SHA256 session tokens combined with automatic
+      serverless seeding guarantees consistent multi-user demo logins (<code>spriha@facebook.demo</code> and
+      <code>puja@facebook.demo</code>), profile navigation, and single-roundtrip <code>/api/bootstrap</code>
+      loading on the live deployment at <code>https://cse444-facebook-clone.vercel.app/</code>.
+    </p>
+
+    <h3 class="sub-title">6.2 Functional Testing Summary</h3>
+    <table class="acad-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Module</th>
+          <th style="width: 60%;">Tested Actions</th>
+          <th style="width: 16%;">Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-bold">Authentication &amp; Demo Profiles</td>
+          <td>1-click demo login for both profiles, password login, new account sign-up in SQLite, multi-tab session isolation, and log out.</td>
+          <td>Working</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Content Upload (Photo &amp; Video)</td>
+          <td>Publishing text, gradient status, image posts, and WebM/MP4 video posts with live previews and Watch playback.</td>
+          <td>Working</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Feed, Strategy &amp; Engagement</td>
+          <td>Strategy switching (Recent / Top / Friends), 7 reactions, comments, comment likes, post sharing, saving, and global search.</td>
+          <td>Working</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Profile &amp; Content Management</td>
+          <td>Uploading new profile &amp; cover photos, editing bio/details, and owner-only post editing and deletion.</td>
+          <td>Working</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Messenger, Emojis &amp; Calls</td>
+          <td>Floating chat &amp; full Messenger, emoji picker, media/voice notes, WebRTC voice/video call modal, timer, and call log pills.</td>
+          <td>Working</td>
+        </tr>
+        <tr>
+          <td class="col-bold">Automated &amp; Live Checks</td>
+          <td>4/4 integration test suites (<code>npm test</code>), 10 end-to-end browser flows (0 console errors), and live Vercel API verification.</td>
+          <td>Working</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-title">6.3 Conclusion and Future Improvements</h3>
+    <p>
+      FaceConnect fulfills all CSE444 requirements by delivering a functional, Facebook-authentic social media
+      platform backed by a local SQLite database, clean layered and event-driven architecture, and eight
+      documented design patterns. Users can seamlessly register, test two real-photo demo accounts, upload and
+      manage photos and videos, customize their profiles and covers, chat with emojis in real time, and conduct
+      voice and video calls.
+    </p>
+    <p>
+      In future iterations, the Repository and Storage Factory abstractions make it straightforward to migrate
+      local SQLite and ephemeral serverless <code>/tmp</code> media storage to a managed PostgreSQL database and
+      cloud object storage (such as S3 or Cloudinary), add dedicated TURN servers for WebRTC traversal across strict
+      enterprise NATs, and introduce Redis Pub/Sub for horizontally scaled multi-node Socket.IO clusters.
+    </p>
+
+    <div class="links-block">
+      <div><strong>GitHub Repository:</strong> <a href="https://github.com/Spriha1190/cse444-facebook-clone">https://github.com/Spriha1190/cse444-facebook-clone</a></div>
+      <div><strong>Live Application Link:</strong> <a href="https://cse444-facebook-clone.vercel.app/">https://cse444-facebook-clone.vercel.app/</a></div>
+    </div>
+
+    <div class="page-footer">Page <span class="page-num">5</span> of 5</div>
+  </section>
+
+</body>
+</html>
