@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSE444 Mini Project Report — FaceConnect (0242310005101302)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e5e7eb;
+      color: #111111;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 10.6pt;
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      margin: 10px auto;
+      padding: 23mm 23mm 24mm 25mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Footer matching DIU template */
+    .diu-footer {
+      position: absolute;
+      left: 25mm;
+      right: 23mm;
+      bottom: 11.5mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.8pt;
+      color: #111111;
+    }
+
+    .diu-footer .copy {
+      font-style: italic;
+    }
+
+    /* Cover Page */
+    .cover-sheet {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 28mm 24mm 22mm 24mm;
+    }
+
+    .cover-title {
+      font-size: 20pt;
+      font-weight: 700;
+      line-height: 1.32;
+      margin: 0 0 28mm 0;
+      color: #000000;
+    }
+
+    .cover-submitted {
+      font-size: 12pt;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .cover-student-table {
+      border-collapse: collapse;
+      margin: 0 auto 22mm auto;
+      font-size: 11pt;
+    }
+
+    .cover-student-table th,
+    .cover-student-table td {
+      border: 1px solid #222222;
+      padding: 4px 16px;
+      text-align: center;
+    }
+
+    .cover-student-table th {
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .cover-report-kind {
+      font-size: 12.5pt;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .cover-fulfill {
+      font-size: 11.5pt;
+      line-height: 1.42;
+      max-width: 145mm;
+      margin: 0 auto 20mm auto;
+    }
+
+    .cover-crest {
+      width: 31mm;
+      height: auto;
+      margin: 0 auto 14px auto;
+      display: block;
+    }
+
+    .cover-uni {
+      font-size: 12.5pt;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    .cover-loc {
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    .cover-date {
+      font-size: 10.5pt;
+      font-weight: 700;
+    }
+
+    /* Headings */
+    .front-heading {
+      text-align: center;
+      font-size: 16pt;
+      font-weight: 700;
+      margin: 6mm 0 18px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .toc-heading {
+      text-align: center;
+      font-size: 20pt;
+      font-weight: 700;
+      margin: 6mm 0 22px 0;
+    }
+
+    .chapter-banner {
+      text-align: center;
+      margin: 2mm 0 14px 0;
+    }
+
+    .chapter-label {
+      font-size: 17pt;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    .chapter-title {
+      font-size: 21pt;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    h2.sec {
+      font-size: 13pt;
+      font-weight: 700;
+      margin: 13px 0 6px 0;
+      line-height: 1.25;
+      color: #000000;
+    }
+
+    h3.subsec {
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin: 11px 0 5px 0;
+      line-height: 1.25;
+      color: #000000;
+    }
+
+    p {
+      margin: 0 0 8px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4px 0 8px 0;
+      padding-left: 19px;
+    }
+
+    li {
+      margin-bottom: 4.5px;
+      text-align: justify;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 9pt;
+      background: #f3f4f6;
+      padding: 0.5px 3px;
+      border-radius: 2px;
+    }
+
+    pre.code-block {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.2pt;
+      line-height: 1.35;
+      background: #f5f5f5;
+      border: 1px solid #d1d5db;
+      padding: 7px 10px;
+      margin: 7px 0 9px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Declaration */
+    .sig-line {
+      width: 58mm;
+      border-top: 1px solid #111111;
+      margin: 24px 0 5px 0;
+    }
+
+    .decl-box {
+      border: 1px solid #222222;
+      padding: 16px 18px 14px 18px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .decl-box-line {
+      width: 56mm;
+      border-top: 1px solid #111111;
+      margin: 24px auto 6px auto;
+    }
+
+    /* Tables matching reference */
+    .table-caption {
+      text-align: center;
+      font-size: 10pt;
+      margin: 9px 0 4px 0;
+      color: #111111;
+    }
+
+    table.rep-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 10px 0;
+      font-size: 9.2pt;
+      line-height: 1.34;
+    }
+
+    table.rep-table th,
+    table.rep-table td {
+      border: 1px solid #222222;
+      padding: 4.5px 6.5px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    table.rep-table th {
+      background: #f3f4f6;
+      font-weight: 700;
+    }
+
+    table.rep-table.center-cells td,
+    table.rep-table.center-cells th {
+      text-align: center;
+    }
+
+    /* Table of Contents */
+    .toc-row {
+      display: flex;
+      align-items: baseline;
+      margin-bottom: 3.5px;
+      font-size: 10.4pt;
+    }
+
+    .toc-row.lvl-0 {
+      font-weight: 700;
+      margin-top: 7px;
+    }
+
+    .toc-row.lvl-1 {
+      padding-left: 16px;
+    }
+
+    .toc-row.lvl-2 {
+      padding-left: 32px;
+      font-size: 10pt;
+    }
+
+    .toc-row.lvl-3 {
+      padding-left: 48px;
+      font-size: 9.7pt;
+    }
+
+    .toc-label {
+      flex-shrink: 0;
+    }
+
+    .toc-dots {
+      flex: 1;
+      border-bottom: 1px dotted #444444;
+      margin: 0 5px;
+      position: relative;
+      top: -3px;
+    }
+
+    .toc-row.lvl-0 .toc-dots {
+      border-bottom: none;
+    }
+
+    .toc-page {
+      flex-shrink: 0;
+      min-width: 18px;
+      text-align: right;
+    }
+
+    /* Figures */
+    .fig-wrap {
+      margin: 8px 0 10px 0;
+      text-align: center;
+    }
+
+    .fig-wrap img.ui-shot {
+      max-width: 100%;
+      max-height: 92mm;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .fig-wrap img.ui-shot.tall {
+      max-height: 100mm;
+    }
+
+    .fig-caption {
+      font-size: 9.6pt;
+      margin-top: 4px;
+      text-align: center;
+      color: #111111;
+    }
+
+    /* References */
+    .ref-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 7px;
+      font-size: 10pt;
+      line-height: 1.38;
+      text-align: justify;
+    }
+
+    .ref-num {
+      min-width: 24px;
+      font-weight: 400;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff;
+      }
+      .sheet {
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== COVER PAGE (UNNUMBERED) ==================== -->
+  <section class="sheet cover-sheet" data-page="">
+    <h1 class="cover-title">
+      FaceConnect: A Social Media Web Application for Content Uploading,
+      Sharing, Management, and Real-Time Delivery
+    </h1>
+
+    <div class="cover-submitted">Submitted By</div>
+    <table class="cover-student-table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Student ID</th>
+          <th>Section</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Spriha Ghosh Puja</td>
+          <td>0242310005101302</td>
+          <td>64_L</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cover-report-kind">MINI PROJECT REPORT</div>
+    <p class="cover-fulfill" style="text-align:center;">
+      This Report Presented in Partial Fulfillment of the course <strong>CSE444:
+      Software Architecture &amp; Design Patterns</strong> in the Computer Science and
+      Engineering Department
+    </p>
+
+    <img class="cover-crest" src="diu_crest.png" alt="Daffodil International University Crest">
+
+    <div class="cover-uni">DAFFODIL INTERNATIONAL UNIVERSITY</div>
+    <div class="cover-loc">Dhaka, Bangladesh</div>
+    <div class="cover-date">December 13, 2026</div>
+  </section>
+
+  <!-- ==================== PAGE i: DECLARATION ==================== -->
+  <section class="sheet" data-page="i" id="sec-decl">
+    <h1 class="front-heading">DECLARATION</h1>
+    <p>
+      I hereby declare that this lab project has been done by me under the supervision of
+      <strong>Shaswata Bhattacharya, Lecturer</strong>, Department of Computer Science and Engineering,
+      Daffodil International University. I also declare that neither this project nor any part of this
+      project has been submitted elsewhere as lab projects.
+    </p>
+
+    <p style="margin-top: 26px;"><strong>Submitted To:</strong></p>
+
+    <div class="sig-line"></div>
+    <div style="line-height: 1.5;">
+      <strong>Shaswata Bhattacharya</strong><br>
+      Lecturer<br>
+      Department of Computer Science and Engineering<br>
+      Daffodil International University
+    </div>
+
+    <p style="text-align:center; margin-top: 34px;"><strong>Submitted by</strong></p>
+    <div class="decl-box">
+      <div class="decl-box-line"></div>
+      <div>Spriha Ghosh Puja</div>
+      <div>0242310005101302</div>
+      <div>Section: 64_L, Dept. of CSE, DIU</div>
+    </div>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>i</span></div>
+  </section>
+
+  <!-- ==================== PAGE ii: COURSE & PROGRAM OUTCOME ==================== -->
+  <section class="sheet" data-page="ii" id="sec-co">
+    <h1 class="front-heading">COURSE &amp; PROGRAM OUTCOME</h1>
+    <p>The following course has course outcomes as following:</p>
+
+    <div class="table-caption">Table 1: Course Outcome Statements</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:11%;">CO's</th>
+          <th style="width:89%;">Statements</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>CO1</td>
+          <td><strong>Define and Relate</strong> software architecture layers, classes, repositories, and relationships among components needed for solving specific engineering problems.</td>
+        </tr>
+        <tr>
+          <td>CO2</td>
+          <td><strong>Formulate</strong> object-oriented and event-driven design knowledge using Node.js, SQLite, and modular abstractions in problem solving.</td>
+        </tr>
+        <tr>
+          <td>CO3</td>
+          <td><strong>Analyze</strong> Unified Modeling Language (UML), container, and schema models to <strong>Present</strong> a maintainable real-world solution.</td>
+        </tr>
+        <tr>
+          <td>CO4</td>
+          <td><strong>Develop</strong> solutions for real-world complex problems <strong>applying</strong> GoF and enterprise design patterns while evaluating their effectiveness against industry standards.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-caption" style="margin-top:16px;">Table 2: Mapping of CO, PO, Blooms, KP and CEP</div>
+    <table class="rep-table center-cells">
+      <thead>
+        <tr>
+          <th>CO</th>
+          <th>PO</th>
+          <th>Blooms</th>
+          <th>KP</th>
+          <th>CEP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>CO1</td><td>PO1</td><td>C1, C2</td><td>KP3</td><td>EP1, EP3</td></tr>
+        <tr><td>CO2</td><td>PO2</td><td>C2</td><td>KP3</td><td>EP1, EP3</td></tr>
+        <tr><td>CO3</td><td>PO3</td><td>C4, A1</td><td>KP3</td><td>EP1, EP2</td></tr>
+        <tr><td>CO4</td><td>PO3</td><td>C3, C6, A3, P3</td><td>KP4</td><td>EP1, EP3</td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top: 12px;">
+      <em>The mapping justification of this table is provided in section 4.3.1, 4.3.2 and 4.3.3.</em>
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>ii</span></div>
+  </section>
+
+  <!-- ==================== PAGE iii: TABLE OF CONTENTS (PART 1) ==================== -->
+  <section class="sheet" data-page="iii">
+    <h1 class="toc-heading">Table of Contents</h1>
+
+    <div class="toc-row lvl-0"><span class="toc-label">Declaration</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="sec-decl">i</span></div>
+    <div class="toc-row lvl-0"><span class="toc-label">Course &amp; Program Outcome</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="sec-co">ii</span></div>
+
+    <div class="toc-row lvl-0"><span class="toc-label">1 &nbsp;&nbsp; Introduction</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="ch1"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">1.1 &nbsp; Introduction</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s1-1"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">1.2 &nbsp; Motivation</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s1-2"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">1.3 &nbsp; Objectives</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s1-3"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">1.4 &nbsp; Feasibility Study</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s1-4"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">1.5 &nbsp; Gap Analysis</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s1-5"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">1.6 &nbsp; Project Outcome</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s1-6"></span></div>
+
+    <div class="toc-row lvl-0"><span class="toc-label">2 &nbsp;&nbsp; Proposed Methodology/Architecture</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="ch2"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">2.1 &nbsp; Requirement Analysis &amp; Design Specification</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s2-1"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">2.1.1 &nbsp; Overview</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s2-1-1"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">2.1.2 &nbsp; Proposed Methodology/ System Design</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s2-1-2"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">2.1.3 &nbsp; UI Design</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s2-1-3"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">2.2 &nbsp; Overall Project Plan</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s2-2"></span></div>
+
+    <div class="toc-row lvl-0"><span class="toc-label">3 &nbsp;&nbsp; Implementation and Results</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="ch3"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">3.1 &nbsp; Implementation</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-1"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">3.1.1 &nbsp; Development Environment</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-1-1"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">3.1.2 &nbsp; SQLite Persistence, Singleton and Adapter Layer</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-1-2"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">3.1.3 &nbsp; Media Upload Factory and Feed Ranking Strategy</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-1-3"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">3.1.4 &nbsp; Authentication, Stateless HMAC Sessions and Profiles</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-1-4"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">3.1.5 &nbsp; Observer Bus, Real-Time Messenger and WebRTC Calling</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-1-5"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">3.1.6 &nbsp; Automated Testing and Live Verification</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-1-6"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">3.2 &nbsp; Performance Analysis</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-2"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">3.3 &nbsp; Results and Discussion</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s3-3"></span></div>
+
+    <div class="toc-row lvl-0"><span class="toc-label">4 &nbsp;&nbsp; Engineering Standards and Mapping</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="ch4"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">4.1 &nbsp; Impact on Society, Environment and Sustainability</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-1"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">4.1.1 &nbsp; Impact on Life</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-1-1"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">4.1.2 &nbsp; Impact on Society &amp; Environment</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-1-2"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">4.1.3 &nbsp; Ethical Aspects</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-1-3"></span></div>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>iii</span></div>
+  </section>
+
+  <!-- ==================== PAGE iv: TABLE OF CONTENTS (PART 2) ==================== -->
+  <section class="sheet" data-page="iv">
+    <div class="toc-row lvl-2"><span class="toc-label">4.1.4 &nbsp; Sustainability Plan</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-1-4"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">4.2 &nbsp; Project Management and Team Work</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-2"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">4.3 &nbsp; Complex Engineering Problem</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-3"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">4.3.1 &nbsp; Mapping of Program Outcome</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-3-1"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">4.3.2 &nbsp; Complex Problem Solving</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-3-2"></span></div>
+    <div class="toc-row lvl-2"><span class="toc-label">4.3.3 &nbsp; Engineering Activities</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s4-3-3"></span></div>
+
+    <div class="toc-row lvl-0"><span class="toc-label">5 &nbsp;&nbsp; Conclusion</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="ch5"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">5.1 &nbsp; Summary</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s5-1"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">5.2 &nbsp; Limitation</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s5-2"></span></div>
+    <div class="toc-row lvl-1"><span class="toc-label">5.3 &nbsp; Future Work</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="s5-3"></span></div>
+
+    <div class="toc-row lvl-0"><span class="toc-label">References</span><span class="toc-dots"></span><span class="toc-page" data-toc-ref="refs"></span></div>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>iv</span></div>
+  </section>
+
+  <!-- ==================== PAGE 1: CHAPTER 1 INTRODUCTION ==================== -->
+  <section class="sheet" data-page="1" id="ch1">
+    <div class="chapter-banner">
+      <div class="chapter-label">Chapter 1</div>
+      <h1 class="chapter-title">Introduction</h1>
+    </div>
+    <p>
+      This chapter introduces the problem domain addressed by FaceConnect and the motivation behind building
+      a Facebook-style social media platform, outlines the project objectives, examines existing solutions
+      through a feasibility study, identifies the architectural gaps targeted, and summarizes the expected outcomes.
+    </p>
+
+    <h2 class="sec" id="s1-1">1.1 Introduction</h2>
+    <p>
+      Modern social media platforms unite two demanding categories of software engineering within a single user
+      experience: structured relational content management (user accounts, profiles, posts, photo/video media,
+      reactions, comments, friendships, and notifications) and low-latency interactive communication (real-time
+      messaging, emoji reactions, typing presence, and peer-to-peer voice and video calling). In academic and
+      entry-level implementations, developers often couple UI event handlers directly to raw database queries or
+      external managed platforms, obscuring fundamental architectural boundaries and design patterns.
+    </p>
+    <p>
+      <strong>Problem statement.</strong> Develop a complete social media software application modeled after
+      Facebook that focuses on content uploading, sharing, management, and delivery using a local relational
+      SQLite store. The application must support Facebook-style authentication with account creation and two
+      pre-seeded demo profile cards using real portrait photographs, photo and video post creation, profile and
+      cover photo customization, stories, friend workflows, real-time emoji messaging, and voice/video calling—while
+      remaining cleanly layered, testable, and deployable both locally and online.
+    </p>
+    <p>
+      <strong>FaceConnect</strong> is my solution to this problem. Built on Node.js 22 and Express.js with a
+      14-table local SQLite database (<code>node:sqlite</code> with a <code>sql.js</code> WebAssembly fallback),
+      Socket.IO real-time messaging, WebRTC peer-to-peer calling, and a multi-view SPA frontend, the platform
+      demonstrates eight concrete software design patterns. The live application is deployed at
+      <code>https://cse444-facebook-clone.vercel.app/</code> and the complete source code is hosted at
+      <code>https://github.com/Spriha1190/cse444-facebook-clone</code> [1].
+    </p>
+
+    <h2 class="sec" id="s1-2">1.2 Motivation</h2>
+    <p>From an architectural standpoint, building a full-featured social platform is compelling because each subsystem maps cleanly onto a classic engineering challenge:</p>
+    <ul>
+      <li><strong>Portable relational persistence without native C++ toolchains:</strong> Supporting Node.js built-in <code>node:sqlite</code> alongside an automatic <code>sql.js</code> WebAssembly adapter ensures zero-compilation execution across Windows laptops and serverless runtimes (QA4).</li>
+      <li><strong>Pluggable content ranking:</strong> News feeds should support multiple ordering rules—chronological, engagement-weighted, and friends-first—without conditional branching inside domain services (Strategy pattern).</li>
+      <li><strong>Decoupled real-time event fan-out:</strong> Publishing a post, reacting with an emoji, accepting a friend request, or sending a chat message should automatically emit live WebSocket events and persistent notifications without coupling business services to Socket.IO (Observer / Pub-Sub pattern).</li>
+    </ul>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>1</span></div>
+  </section>
+
+  <!-- ==================== PAGE 2: MOTIVATION CONT. & OBJECTIVES ==================== -->
+  <section class="sheet" data-page="2">
+    <ul>
+      <li><strong>Domain-isolated multipart media handling:</strong> Avatar pictures, cover banners, 24-hour stories, post photos/videos (up to 60 MB), and chat voice notes require distinct MIME allowlists, size limits, and storage directories (Factory Method pattern).</li>
+      <li><strong>Stateless resilience across serverless cold starts:</strong> Deploying a stateful local-SQLite application to Vercel requires HMAC-SHA256 signed session tokens and single-roundtrip bootstrapping so multiple demo accounts never collide across ephemeral instances (ADR-002).</li>
+      <li><strong>Hardware-resilient voice and video calling:</strong> WebRTC calls must degrade gracefully via a synthesized Canvas and Web Audio demo stream when a presenter's workstation lacks a physical webcam or microphone.</li>
+    </ul>
+    <p>
+      On a personal level, this project provided practical hands-on experience translating Gang-of-Four and
+      enterprise patterns [2] from classroom theory into a live, inspectable system with an interactive
+      <em>CSE444 Architecture Inspector</em> built directly into the application UI.
+    </p>
+
+    <h2 class="sec" id="s1-3">1.3 Objectives</h2>
+    <p>The objectives of the FaceConnect project are to:</p>
+    <ol>
+      <li>Deliver a Facebook-authentic login screen featuring two 1-click demo login cards (<strong>Spriha Ghosh</strong> and <strong>Puja Sen</strong> using their provided portrait photos), standard email/password authentication with salted <code>scrypt</code> hashing, and an account registration modal backed by SQLite (FR1).</li>
+      <li>Support creating, editing, deleting, sharing, and bookmarking posts with privacy scopes (<em>Public</em>, <em>Friends</em>, <em>Only me</em>), gradient text backgrounds, feelings, photo uploads, and playable MP4/WebM videos inside News Feed and Watch (FR2, FR3).</li>
+      <li>Provide full profile and cover photo uploading with live preview, editable bio/work/education/location details, and dedicated <em>Posts</em>, <em>About</em>, <em>Friends</em>, <em>Photos</em>, and <em>Videos</em> tabs (FR4).</li>
+      <li>Implement 24-hour photo, video, and colored text Stories with view counters and quick emoji replies to Messenger (FR5).</li>
+      <li>Provide Facebook's seven post reactions (<em>Like</em>, <em>Love</em>, <em>Care</em>, <em>Haha</em>, <em>Wow</em>, <em>Sad</em>, <em>Angry</em>), threaded comments with likes, and dynamic feed sorting via the Strategy pattern (FR6, QA3).</li>
+      <li>Build a real-time Messenger experience (both docked floating chat windows and a full 3-column inbox) with categorized emoji pickers, media/voice-note attachments, online presence dots, typing indicators, and read receipts (FR7).</li>
+      <li>Implement peer-to-peer WebRTC voice and video calling with Socket.IO signaling, incoming call ringing, mute/camera/screen-share controls, call timers, synthetic demo stream fallback, and SQLite call-log summaries (FR8).</li>
+      <li>Apply eight documented design patterns cleanly across layered N-tier modules and verify every workflow with automated integration tests, live browser E2E checks, and online deployment on Vercel (QA1–QA5).</li>
+    </ol>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>2</span></div>
+  </section>
+
+  <!-- ==================== PAGE 3: FEASIBILITY STUDY & GAP ANALYSIS ==================== -->
+  <section class="sheet" data-page="3">
+    <h2 class="sec" id="s1-4">1.4 Feasibility Study</h2>
+    <p>Several existing platforms and architectural approaches address parts of social content delivery and communication:</p>
+    <ul>
+      <li><strong>Meta Facebook [9]:</strong> Provides the canonical social UX paradigm (News Feed, Stories, 7-reaction tray, Profile/Cover pages, docked Messenger, and calling), but is proprietary and closed-source.</li>
+      <li><strong>Mastodon &amp; Diaspora*:</strong> Open-source federated social networks built for multi-server ActivityPub distribution, introducing heavy background worker queues and multi-service infrastructure unsuitable for single-package CSE444 coursework.</li>
+      <li><strong>Backend-as-a-Service (BaaS) starters (Supabase / Firebase):</strong> Accelerate basic CRUD prototypes, yet outsource authentication, storage factories, real-time pub-sub, and database access patterns to vendor SDKs rather than demonstrating explicit software architecture patterns in application code.</li>
+    </ul>
+
+    <p>
+      <strong>Technical feasibility.</strong> Every component relies on standard, zero-cost open-source technologies:
+      Node.js 22 with built-in <code>node:sqlite</code> (plus <code>sql.js</code> fallback), Express.js, Multer v2 for
+      multipart uploads, Socket.IO for WebSockets/signaling, and native browser WebRTC/Sanitizer APIs. The entire
+      backend runs cleanly in under 100 MB of memory without external database servers.
+    </p>
+    <p>
+      <strong>Economic feasibility.</strong> No paid cloud plans, database subscriptions, or commercial API keys are
+      required. Source control uses GitHub free public repositories, and live HTTPS hosting runs on Vercel's free
+      Hobby tier (total direct monetary cost: US$0).
+    </p>
+    <p>
+      <strong>Operational feasibility.</strong> Instructors and students can inspect the live web app directly in any
+      desktop or mobile browser using the 1-click demo profiles—or launch two demo profiles side-by-side via the
+      built-in <em>Open 2nd Demo Window</em> shortcut using per-tab <code>sessionStorage</code> isolation.
+    </p>
+
+    <h2 class="sec" id="s1-5">1.5 Gap Analysis</h2>
+    <p>Reviewing common student social-media clones reveals five recurring engineering gaps:</p>
+    <ul>
+      <li><strong>Ad-hoc monolith coupling:</strong> Mixing raw SQL statements directly inside Express route handlers prevents unit testing and obscures separation of concerns.</li>
+      <li><strong>Missing real-time &amp; media depth:</strong> Many clones handle only plain text posts and static page reloads, omitting video uploads, cover/avatar customization, emoji pickers, and real-time voice/video calls.</li>
+      <li><strong>Serverless cold-start session collisions:</strong> Naive SQLite-only session tables fail with HTTP 401 when traffic routes across separate Vercel serverless containers.</li>
+      <li><strong>Fragile hardware assumptions:</strong> WebRTC call demos crash during classroom presentations when a laptop blocks or lacks a physical camera.</li>
+      <li><strong>Lack of pattern transparency:</strong> Even when patterns are claimed in reports, the running application rarely exposes live architectural telemetry to verify them.</li>
+    </ul>
+    <p>
+      FaceConnect closes all five gaps through explicit Repository, Factory, Observer, Strategy, Singleton, Adapter,
+      Middleware, and Facade modules backed by an inspectable <em>CSE444 Architecture</em> modal.
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>3</span></div>
+  </section>
+
+  <!-- ==================== PAGE 4: PROJECT OUTCOME ==================== -->
+  <section class="sheet" data-page="4">
+    <h2 class="sec" id="s1-6">1.6 Project Outcome</h2>
+    <p>The completed project delivered the following concrete engineering outcomes:</p>
+    <ul>
+      <li>
+        <strong>Working, deployed full-stack system:</strong> A layered Node.js/Express + SQLite social media
+        platform with 14 normalized tables, 22 backend/API modules (3,293 lines), and a responsive 6-file SPA
+        frontend (6,845 lines), live at <code>https://cse444-facebook-clone.vercel.app/</code> and on GitHub at
+        <code>https://github.com/Spriha1190/cse444-facebook-clone</code> [1].
+      </li>
+      <li>
+        <strong>Complete Facebook-style feature set (FR1–FR8):</strong> Dual 1-click demo profiles with real
+        portraits, account creation, photo &amp; video uploads, Watch video feed, profile &amp; cover photo
+        updating, 24-hour stories, friend requests, 7-reaction tray, Strategy feed sorting, real-time Messenger
+        with emojis &amp; voice notes, and WebRTC voice/video calls.
+      </li>
+      <li>
+        <strong>Eight documented &amp; runtime-verified Design Patterns:</strong> Singleton, Adapter, Repository,
+        Factory Method, Observer (Pub-Sub), Strategy, Chain of Responsibility, and Facade, inspectable live via
+        the in-app <em>CSE444 Architecture &amp; Design Patterns</em> dialog.
+      </li>
+      <li>
+        <strong>Automated integration test suite &amp; live E2E verification:</strong> All four Node.js test
+        suites (<code>tests/api.test.js</code>) pass in ~320 ms, supplemented by simulated <code>VERCEL=1</code>
+        serverless validation and multi-step live browser verification with zero console or HTTP 4xx/5xx errors.
+      </li>
+      <li>
+        <strong>Accessible, theme-aware UI:</strong> Native HTML5 <code>&lt;dialog&gt;</code> modals with
+        scroll containment, post-interaction validation (<code>:user-invalid</code>), XSS sanitization
+        (<code>Element.setHTML</code> fallback), and a 3-state <em>System / Light / Dark</em> theme switcher.
+      </li>
+    </ul>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>4</span></div>
+  </section>
+
+  <!-- ==================== PAGE 5: CHAPTER 2 OVERVIEW ==================== -->
+  <section class="sheet" data-page="5" id="ch2">
+    <div class="chapter-banner">
+      <div class="chapter-label">Chapter 2</div>
+      <h1 class="chapter-title">Proposed Methodology/Architecture</h1>
+    </div>
+    <p>
+      This chapter analyses the functional and quality requirements of FaceConnect, presents its layered and
+      event-driven architecture, documents key architectural decisions and design patterns, showcases the live
+      user interface, and summarizes the iterative project plan.
+    </p>
+
+    <h2 class="sec" id="s2-1">2.1 Requirement Analysis &amp; Design Specification</h2>
+    <h3 class="subsec" id="s2-1-1">2.1.1 Overview</h3>
+    <p>
+      The system serves five primary actor roles across authentication, content authoring, social networking, and
+      real-time communication. Table 2.1 defines the permissions enforced by the middleware pipeline and service layer.
+    </p>
+
+    <div class="table-caption">Table 2.1: Actors, roles and access rights</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:21%;">Actor</th>
+          <th style="width:24%;">Session / Role</th>
+          <th style="width:55%;">Permitted Capabilities &amp; Enforcement</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Guest User</td>
+          <td>Unauthenticated</td>
+          <td>View Facebook-style login screen, click 1-click Demo 1/2 cards, sign in with email/password, or register a new account in SQLite.</td>
+        </tr>
+        <tr>
+          <td>Demo User</td>
+          <td><code>is_demo = 1</code></td>
+          <td>Pre-seeded profiles (<code>spriha@facebook.demo</code>, <code>puja@facebook.demo</code>) supporting instant 1-click sign-in and side-by-side 2nd tab testing.</td>
+        </tr>
+        <tr>
+          <td>Registered User</td>
+          <td>Bearer / HMAC Token</td>
+          <td>Create text, photo, and video posts, publish stories, react, comment, share, save posts, manage friends, and customize profile/cover media.</td>
+        </tr>
+        <tr>
+          <td>Content Owner</td>
+          <td><code>post.user_id === req.user.id</code></td>
+          <td>Edit post caption, privacy, or feeling and permanently delete owned posts, comments, or stories (rejected with 404 otherwise).</td>
+        </tr>
+        <tr>
+          <td>Call &amp; Chat Peer</td>
+          <td>Socket.IO / Polling</td>
+          <td>Send text/emoji/media/voice messages, toggle message reactions, and initiate/accept/decline WebRTC voice and video calls.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Table 2.2 maps the eight core functional requirements to their concrete implementation modules.</p>
+    <div class="table-caption">Table 2.2: Functional requirements and their implementation in FaceConnect</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:8%;">FR</th>
+          <th style="width:23%;">Requirement</th>
+          <th style="width:69%;">Implementation in FaceConnect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FR1</td>
+          <td>Auth &amp; Demo Logins</td>
+          <td><code>AuthService</code> &amp; <code>UserRepository</code>: 2 pre-seeded demo profiles with portraits, salted <code>scryptSync</code> passwords, Sign Up modal, and dual SQLite + HMAC-SHA256 tokens.</td>
+        </tr>
+        <tr>
+          <td>FR2</td>
+          <td>Content Uploading</td>
+          <td><code>MediaUploadFactory</code>: multipart uploads for post images (12 MB), videos (MP4/WebM/OGV up to 60 MB locally), colored gradient posts, and feelings.</td>
+        </tr>
+        <tr>
+          <td>FR3</td>
+          <td>Content Management</td>
+          <td><code>PostRepository</code> &amp; <code>SocialService</code>: privacy controls (Public/Friends/Only me), inline edit, owner-only delete, Watch video filter, and Saved bookmarks.</td>
+        </tr>
+        <tr>
+          <td>FR4</td>
+          <td>Profile &amp; Cover</td>
+          <td><code>/api/users/avatar</code>, <code>/cover</code>, &amp; <code>/profile</code>: live image preview modals, optional feed sharing, editable bio/work/edu/location, and media tabs.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>5</span></div>
+  </section>
+
+  <!-- ==================== PAGE 6: FR5-FR8 & QUALITY ATTRIBUTES ==================== -->
+  <section class="sheet" data-page="6">
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:8%;">FR</th>
+          <th style="width:23%;">Requirement</th>
+          <th style="width:69%;">Implementation in FaceConnect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FR5</td>
+          <td>Stories &amp; Friends</td>
+          <td><code>StoryRepository</code> (24h TTL image/video/text stories + view tracking + emoji replies) &amp; <code>FriendshipRepository</code> (requests, confirmations, suggestions).</td>
+        </tr>
+        <tr>
+          <td>FR6</td>
+          <td>Feed &amp; Engagement</td>
+          <td><code>FeedRankingContext</code> (Most Recent / Top Posts / Friends First), 7-reaction tray (<code>post_reactions</code>), comments with likes, quoted post sharing, and live search.</td>
+        </tr>
+        <tr>
+          <td>FR7</td>
+          <td>Real-Time Messenger</td>
+          <td><code>MessageRepository</code> &amp; <code>SocketServer</code>: docked floating chat popups, full 3-pane inbox, categorized emoji picker, voice notes, media attachments, typing &amp; read receipts.</td>
+        </tr>
+        <tr>
+          <td>FR8</td>
+          <td>Voice &amp; Video Calls</td>
+          <td><code>WebRTCFacade</code> &amp; <code>CallLogRepository</code>: Socket.IO SDP/ICE signaling, ringing/accept/decline, mic/cam/screen-share controls, Canvas+Audio demo fallback, and call logs.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      To validate architectural quality beyond functional correctness, five measurable quality-attribute
+      scenarios (QA1–QA5) were defined and paired with concrete design tactics (Table 2.3).
+    </p>
+    <div class="table-caption">Table 2.3: Quality attribute scenarios and architectural tactics</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:8%;">ID</th>
+          <th style="width:42%;">Scenario and Target</th>
+          <th style="width:50%;">Architectural Tactic</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>QA1</td>
+          <td><strong>Fast Initial Load:</strong> Authenticated feed bootstrap completes in a single HTTP roundtrip (&lt; 350 ms on Vercel warm path, &lt; 5 ms locally).</td>
+          <td>Combined <code>/api/bootstrap</code> endpoint, precomputed seed password hash, and Edge CDN static caching in <code>vercel.json</code>.</td>
+        </tr>
+        <tr>
+          <td>QA2</td>
+          <td><strong>Multi-Runtime Portability:</strong> Run identically on local Node 22+ and older or serverless environments with zero C++ compilation.</td>
+          <td>Adapter pattern in <code>DatabaseManager</code> uniting native <code>node:sqlite</code> and pure-WASM <code>sql.js</code> behind one SQL API.</td>
+        </tr>
+        <tr>
+          <td>QA3</td>
+          <td><strong>Session Consistency:</strong> Demo 1, Demo 2, and new accounts remain isolated per browser tab and never collide across Vercel Lambda containers.</td>
+          <td>Per-tab <code>sessionStorage</code> isolation, stateless HMAC-SHA256 <code>fbc.</code> tokens, <code>revoked_sessions</code> check, and <code>Cache-Control: no-store</code>.</td>
+        </tr>
+        <tr>
+          <td>QA4</td>
+          <td><strong>Security &amp; XSS Defense:</strong> Zero SQL injection vectors, safe HTML rendering, salted password storage, and strict upload MIME checks.</td>
+          <td>Parameterized <code>?</code> SQLite queries, <code>scryptSync</code> + <code>timingSafeEqual</code>, Sanitizer API <code>setHTML()</code> fallback, and <code>MediaUploadFactory</code>.</td>
+        </tr>
+        <tr>
+          <td>QA5</td>
+          <td><strong>Extensibility:</strong> New feed ranking algorithms or upload types integrate without modifying core service or controller logic.</td>
+          <td>Strategy map in <code>FeedRankingContext</code>, Factory switch in <code>MediaUploadFactory</code>, and decoupled <code>DomainEventBus</code> observers.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec" id="s2-1-2" style="margin-top:14px;">2.1.2 Proposed Methodology/ System Design</h2>
+    <p>
+      <strong>Architectural style.</strong> FaceConnect adopts a <strong>Layered N-Tier Architecture</strong>
+      combined with an <strong>Event-Driven Publish-Subscribe</strong> core. Keeping the backend inside one cohesive
+      Node.js codebase keeps local startup instant (<code>npm start</code>) and fits comfortably inside serverless
+      deployment limits, while strict boundaries—Presentation (<code>public/</code>), Middleware &amp; Controllers
+      (<code>src/middleware/</code>, <code>src/controllers/</code>), Services &amp; Patterns (<code>src/services/</code>,
+      <code>src/patterns/</code>), Repositories (<code>src/repositories/</code>), and SQLite/Uploads—keep modules
+      cleanly separated and testable (Figure 2.1).
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>6</span></div>
+  </section>
+
+  <!-- ==================== PAGE 7: SYSTEM ARCHITECTURE DIAGRAM (FIG 2.1) ==================== -->
+  <section class="sheet" data-page="7">
+    <div class="fig-wrap" style="margin-top:2px;">
+      <svg viewBox="0 0 760 400" width="100%" aria-label="FaceConnect Container and Component Architecture">
+        <!-- Client Tier -->
+        <rect x="20" y="10" width="720" height="82" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+        <text x="380" y="30" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a">Presentation Layer — Browser SPA (public/index.html, css/styles.css, js/app.js)</text>
+        <rect x="38" y="42" width="212" height="38" rx="4" fill="#ffffff" stroke="#3b82f6" stroke-width="1.1"/>
+        <text x="144" y="59" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">Facebook Views &amp; Dialogs</text>
+        <text x="144" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" fill="#475569">Auth, Feed, Profile, Watch, Messenger</text>
+
+        <rect x="274" y="42" width="212" height="38" rx="4" fill="#ffffff" stroke="#3b82f6" stroke-width="1.1"/>
+        <text x="380" y="59" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">ApiClient &amp; WebRTCFacade</text>
+        <text x="380" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" fill="#475569">REST/FormData + P2P Audio/Video</text>
+
+        <rect x="510" y="42" width="212" height="38" rx="4" fill="#ffffff" stroke="#3b82f6" stroke-width="1.1"/>
+        <text x="616" y="59" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">Transport &amp; UI Utilities</text>
+        <text x="616" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" fill="#475569">Socket.IO / HTTP Poll, Sanitizer, Theme</text>
+
+        <!-- Arrows down -->
+        <line x1="210" y1="92" x2="210" y2="122" stroke="#1e293b" stroke-width="1.4"/>
+        <polygon points="210,122 206,115 214,115" fill="#1e293b"/>
+        <text x="218" y="111" font-family="Arial, sans-serif" font-size="8.5" fill="#334155">HTTPS REST / Multipart</text>
+
+        <line x1="560" y1="92" x2="560" y2="122" stroke="#6d28d9" stroke-width="1.4"/>
+        <polygon points="560,122 556,115 564,115" fill="#6d28d9"/>
+        <polygon points="560,92 556,99 564,99" fill="#6d28d9"/>
+        <text x="568" y="111" font-family="Arial, sans-serif" font-size="8.5" fill="#5b21b6">WebSocket / SDP / ICE</text>
+
+        <!-- Application Layer -->
+        <rect x="20" y="124" width="720" height="156" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+        <text x="380" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" fill="#14532d">Application &amp; Runtime Layer — Node.js 22 + Express (src/app.js &amp; api/index.js)</text>
+
+        <!-- Middleware Bar -->
+        <rect x="38" y="154" width="684" height="28" rx="4" fill="#166534"/>
+        <text x="380" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">Chain of Responsibility: Helmet · CORS · Compression · Auth Middleware (HMAC/SQLite) · Multer MediaUploadFactory · Error Handler</text>
+
+        <!-- Domain Boxes -->
+        <rect x="38" y="192" width="158" height="74" rx="4" fill="#ffffff" stroke="#16a34a" stroke-width="1.1"/>
+        <text x="117" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#14532d">API Controllers</text>
+        <text x="117" y="225" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">/api/bootstrap, /auth,</text>
+        <text x="117" y="237" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">/posts, /users, /stories,</text>
+        <text x="117" y="249" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">/friends, /messages</text>
+
+        <rect x="212" y="192" width="168" height="74" rx="4" fill="#ffffff" stroke="#16a34a" stroke-width="1.1"/>
+        <text x="296" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#14532d">Domain Services</text>
+        <text x="296" y="225" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">AuthService (scrypt)</text>
+        <text x="296" y="237" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">SocialService +</text>
+        <text x="296" y="249" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">FeedRankingStrategy</text>
+
+        <rect x="396" y="192" width="156" height="74" rx="4" fill="#ffffff" stroke="#16a34a" stroke-width="1.1"/>
+        <text x="474" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#14532d">Factories &amp; Bus</text>
+        <text x="474" y="225" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">MediaUploadFactory</text>
+        <text x="474" y="237" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">NotificationFactory</text>
+        <text x="474" y="249" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#374151">DomainEventBus (Pub/Sub)</text>
+
+        <rect x="568" y="192" width="154" height="74" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.1"/>
+        <text x="645" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#5b21b6">SocketServer Observer</text>
+        <text x="645" y="225" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#4c1d95">Live Presence &amp; Typing</text>
+        <text x="645" y="237" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#4c1d95">Chat &amp; Alert Push</text>
+        <text x="645" y="249" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.4" fill="#4c1d95">WebRTC Call Signaling</text>
+
+        <!-- Arrows to Data Layer -->
+        <line x1="250" y1="280" x2="250" y2="306" stroke="#c2410c" stroke-width="1.4"/>
+        <polygon points="250,306 246,299 254,299" fill="#c2410c"/>
+        <line x1="560" y1="280" x2="560" y2="306" stroke="#c2410c" stroke-width="1.4"/>
+        <polygon points="560,306 556,299 564,299" fill="#c2410c"/>
+
+        <!-- Data Layer -->
+        <rect x="20" y="308" width="720" height="82" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+        <text x="380" y="328" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" fill="#9a3412">Data Access &amp; Persistence Layer</text>
+
+        <rect x="38" y="338" width="220" height="42" rx="4" fill="#ffffff" stroke="#f97316" stroke-width="1.1"/>
+        <text x="148" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#7c2d12">7 Domain Repositories</text>
+        <text x="148" y="369" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.3" fill="#431407">User, Post, Friend, Msg, Story, Notif, CallLog</text>
+
+        <rect x="274" y="338" width="222" height="42" rx="4" fill="#ffffff" stroke="#f97316" stroke-width="1.1"/>
+        <text x="385" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#7c2d12">DatabaseManager (Singleton/Adapter)</text>
+        <text x="385" y="369" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.3" fill="#431407">node:sqlite &amp; sql.js → 14-table SQLite WAL</text>
+
+        <rect x="512" y="338" width="210" height="42" rx="4" fill="#ffffff" stroke="#f97316" stroke-width="1.1"/>
+        <text x="617" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#7c2d12">Media File Store</text>
+        <text x="617" y="369" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.3" fill="#431407">public/uploads/ (Vercel CDN + /tmp/fb-uploads)</text>
+      </svg>
+      <div class="fig-caption">Figure 2.1: FaceConnect system architecture (layered N-tier and event-driven view)</div>
+    </div>
+
+    <p style="margin-top:10px;">
+      <strong>Data and processing flow.</strong> Figure 2.2 illustrates the three core runtime pipelines of
+      FaceConnect. When a user publishes a post or updates a profile photo, <code>MediaUploadFactory</code>
+      validates the binary attachment, persists it on disk, and invokes <code>SocialService</code>, which stores
+      the metadata in SQLite through <code>PostRepository</code> and publishes a <code>POST_CREATED</code> event to
+      <code>DomainEventBus</code>. On feed retrieval, <code>FeedRankingContext</code> delegates ordering to the
+      user-selected <code>FeedRankingStrategy</code> (chronological, engagement-scored, or friends-first).
+    </p>
+    <p>
+      For interactive communication, <code>WebRTCFacade</code> establishes peer-to-peer audio and video streams
+      via Socket.IO SDP/ICE signaling when running on a persistent Node.js server, or transparently falls back to
+      HTTP polling and the synthetic Canvas/Audio <em>Demo Connect</em> stream when running inside Vercel's
+      stateless serverless environment.
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>7</span></div>
+  </section>
+
+  <!-- ==================== PAGE 8: DATA FLOW DIAGRAM (FIG 2.2), ADRs & PATTERNS ==================== -->
+  <section class="sheet" data-page="8">
+    <div class="fig-wrap">
+      <svg viewBox="0 0 760 220" width="100%" aria-label="Content upload, feed ranking and WebRTC call flow">
+        <!-- Lane A -->
+        <rect x="8" y="6" width="744" height="66" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+        <text x="18" y="21" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">(a) Content Upload, Notification Factory &amp; Event Fan-Out</text>
+        <rect x="18" y="29" width="128" height="34" rx="4" fill="#ffffff" stroke="#334155"/>
+        <text x="82" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.8" font-weight="700">Browser Composer</text>
+        <text x="82" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.8" fill="#475569">Text / Photo / Video</text>
+        <line x1="146" y1="46" x2="174" y2="46" stroke="#111" stroke-width="1.2"/><polygon points="174,46 168,43 168,49" fill="#111"/>
+
+        <rect x="176" y="29" width="136" height="34" rx="4" fill="#ffffff" stroke="#334155"/>
+        <text x="244" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.8" font-weight="700">MediaUploadFactory</text>
+        <text x="244" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.8" fill="#475569">MIME + Size + UUID file</text>
+        <line x1="312" y1="46" x2="340" y2="46" stroke="#111" stroke-width="1.2"/><polygon points="340,46 334,43 334,49" fill="#111"/>
+
+        <rect x="342" y="29" width="130" height="34" rx="4" fill="#ffffff" stroke="#334155"/>
+        <text x="407" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.8" font-weight="700">SocialService + Repo</text>
+        <text x="407" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.8" fill="#475569">Insert SQLite row</text>
+        <line x1="472" y1="46" x2="500" y2="46" stroke="#111" stroke-width="1.2"/><polygon points="500,46 494,43 494,49" fill="#111"/>
+
+        <rect x="502" y="29" width="114" height="34" rx="4" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="559" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.8" font-weight="700">DomainEventBus</text>
+        <text x="559" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.8" fill="#4338ca">POST / REACT / MSG</text>
+        <line x1="616" y1="46" x2="640" y2="46" stroke="#4f46e5" stroke-width="1.2"/><polygon points="640,46 634,43 634,49" fill="#4f46e5"/>
+
+        <rect x="642" y="29" width="100" height="34" rx="4" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="692" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.8" font-weight="700">SocketServer</text>
+        <text x="692" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.8" fill="#4338ca">Live UI Push</text>
+
+        <!-- Lane B -->
+        <rect x="8" y="80" width="744" height="62" rx="5" fill="#fefce8" stroke="#ca8a04" stroke-width="1"/>
+        <text x="18" y="95" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#713f12">(b) Feed Ranking Strategy Pipeline (GET /api/posts?sort=recent|top|friends)</text>
+        <rect x="18" y="103" width="166" height="30" rx="4" fill="#ffffff" stroke="#854d0e"/>
+        <text x="101" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.7" font-weight="700">PostRepository.listFeed()</text>
+        <line x1="184" y1="118" x2="218" y2="118" stroke="#111" stroke-width="1.2"/><polygon points="218,118 212,115 212,121" fill="#111"/>
+
+        <rect x="220" y="103" width="168" height="30" rx="4" fill="#ffffff" stroke="#854d0e"/>
+        <text x="304" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.7" font-weight="700">Hydrate Reactions &amp; Comments</text>
+        <line x1="388" y1="118" x2="422" y2="118" stroke="#111" stroke-width="1.2"/><polygon points="422,118 416,115 416,121" fill="#111"/>
+
+        <rect x="424" y="103" width="318" height="30" rx="4" fill="#ffffff" stroke="#854d0e"/>
+        <text x="583" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.7" font-weight="700">FeedRankingContext → Chronological | Engagement | FriendsFirst</text>
+
+        <!-- Lane C -->
+        <rect x="8" y="150" width="744" height="64" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+        <text x="18" y="165" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">(c) WebRTC Voice &amp; Video Calling with Graceful Demo Fallback</text>
+        <rect x="18" y="173" width="150" height="32" rx="4" fill="#ffffff" stroke="#047857"/>
+        <text x="93" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" font-weight="700">WebRTCFacade.startCall()</text>
+        <text x="93" y="199" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.6" fill="#065f46">getUserMedia or Canvas+Audio</text>
+        <line x1="168" y1="189" x2="198" y2="189" stroke="#111" stroke-width="1.2"/><polygon points="198,189 192,186 192,192" fill="#111"/>
+
+        <rect x="200" y="173" width="176" height="32" rx="4" fill="#ffffff" stroke="#047857"/>
+        <text x="288" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" font-weight="700">Socket.IO Call Signaling</text>
+        <text x="288" y="199" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.6" fill="#065f46">initiate → accept → SDP / ICE</text>
+        <line x1="376" y1="189" x2="406" y2="189" stroke="#111" stroke-width="1.2"/><polygon points="406,189 400,186 400,192" fill="#111"/>
+
+        <rect x="408" y="173" width="156" height="32" rx="4" fill="#ffffff" stroke="#047857"/>
+        <text x="486" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" font-weight="700">Live P2P Media / Demo Mode</text>
+        <text x="486" y="199" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.6" fill="#065f46">Mute, Cam, Screen Share, Timer</text>
+        <line x1="564" y1="189" x2="594" y2="189" stroke="#111" stroke-width="1.2"/><polygon points="594,189 588,186 588,192" fill="#111"/>
+
+        <rect x="596" y="173" width="146" height="32" rx="4" fill="#ffffff" stroke="#047857"/>
+        <text x="669" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" font-weight="700">CallLogRepo + Chat Pill</text>
+        <text x="669" y="199" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.6" fill="#065f46">Persist duration in SQLite</text>
+      </svg>
+      <div class="fig-caption">Figure 2.2: Content upload, feed ranking, real-time messaging and WebRTC call flow</div>
+    </div>
+
+    <p style="margin-top:8px;">
+      <strong>Key design decisions.</strong> Four foundational Architecture Decision Records (ADRs) guided the
+      implementation with explicit trade-off analysis (Table 2.4).
+    </p>
+    <div class="table-caption">Table 2.4: Architecture Decision Records</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:9%;">ADR</th>
+          <th style="width:41%;">Decision</th>
+          <th style="width:50%;">Main Alternative Rejected and Rationale</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ADR-01</td>
+          <td>SQLite via dual <code>node:sqlite</code> / <code>sql.js</code> Adapter wrapped in a <code>DatabaseManager</code> Singleton.</td>
+          <td><code>better-sqlite3</code> or external PostgreSQL: native C++ compilation often fails across Windows/cloud builds and requires external DB hosting.</td>
+        </tr>
+        <tr>
+          <td>ADR-02</td>
+          <td>Stateless HMAC-SHA256 signed tokens (<code>fbc.&lt;payload&gt;.&lt;sig&gt;</code>) paired with SQLite <code>sessions</code> and <code>revoked_sessions</code>.</td>
+          <td>Database-only random tokens: fails with HTTP 401 on Vercel when subsequent API requests route to separate serverless containers.</td>
+        </tr>
+        <tr>
+          <td>ADR-03</td>
+          <td>Single-roundtrip <code>/api/bootstrap</code> endpoint + Edge CDN filesystem priority in <code>vercel.json</code>.</td>
+          <td>8 separate parallel login fetches routed through Lambda: added redundant cold-start latency and slower page hydration.</td>
+        </tr>
+        <tr>
+          <td>ADR-04</td>
+          <td>Automatic Socket.IO vs HTTP-polling detection + synthetic Canvas/Audio WebRTC fallback.</td>
+          <td>Socket.IO-only and strict hardware <code>getUserMedia</code>: breaks completely on Vercel serverless and workstations without webcams.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      <strong>Design patterns.</strong> Eight classic and enterprise design patterns [2] were implemented, each
+      solving a distinct architectural concern (Table 2.5).
+    </p>
+    <div class="table-caption">Table 2.5: Design pattern justification (Part 1)</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">Pattern</th>
+          <th style="width:36%;">Participating Classes / Modules</th>
+          <th style="width:46%;">Architectural Justification &amp; Rejected Alternative</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Singleton</td>
+          <td><code>DatabaseManager</code> (<code>src/config/DatabaseManager.js</code>)</td>
+          <td>Guarantees one shared SQLite handle &amp; WAL schema bootstrap instead of opening competing file locks per request.</td>
+        </tr>
+        <tr>
+          <td>Adapter</td>
+          <td><code>NodeSqliteAdapter</code>, <code>SqlJsAdapter</code></td>
+          <td>Unifies Node 22+ native SQLite and <code>sql.js</code> WASM APIs instead of scattering version checks across queries.</td>
+        </tr>
+        <tr>
+          <td>Repository</td>
+          <td><code>UserRepository</code>, <code>PostRepository</code>, <code>FriendshipRepository</code>, <code>MessageRepository</code>, <code>StoryRepository</code>, <code>NotificationRepository</code>, <code>CallLogRepository</code></td>
+          <td>Isolates all parameterized SQL and N+1 batch hydration from HTTP controllers and services instead of mixing SQL inside routes.</td>
+        </tr>
+        <tr>
+          <td>Factory Method</td>
+          <td><code>MediaUploadFactory</code>, <code>NotificationFactory</code></td>
+          <td>Encapsulates per-domain upload rules (MIME/size/folders) and notification formatting instead of duplicating Multer configs.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>8</span></div>
+  </section>
+
+  <!-- ==================== PAGE 9: PATTERN TABLE CONT., DATA MODEL & TECH STACK ==================== -->
+  <section class="sheet" data-page="9">
+    <div class="table-caption">Table 2.5: Design pattern justification (Part 2)</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">Pattern</th>
+          <th style="width:36%;">Participating Classes / Modules</th>
+          <th style="width:46%;">Architectural Justification &amp; Rejected Alternative</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Observer (Pub/Sub)</td>
+          <td><code>DomainEventBus</code>, <code>SocketServer</code></td>
+          <td>Decouples <code>SocialService</code> from WebSockets instead of creating circular dependencies between services and Socket.IO.</td>
+        </tr>
+        <tr>
+          <td>Strategy</td>
+          <td><code>FeedRankingContext</code>, <code>ChronologicalFeedStrategy</code>, <code>EngagementFeedStrategy</code>, <code>FriendsFirstFeedStrategy</code></td>
+          <td>Swaps feed ranking algorithms dynamically at runtime via query parameter instead of hard-coded <code>if/else</code> blocks.</td>
+        </tr>
+        <tr>
+          <td>Chain of Responsibility</td>
+          <td><code>createAuthMiddleware</code>, <code>errorMiddleware</code>, Multer uploader</td>
+          <td>Composes sequential security, authentication, file validation, and RFC-style JSON error handlers cleanly in Express.</td>
+        </tr>
+        <tr>
+          <td>Facade</td>
+          <td><code>ApiClient</code> (<code>public/js/api.js</code>), <code>WebRTCFacade</code> (<code>public/js/rtc.js</code>)</td>
+          <td>Hides bearer token headers, FormData uploads, ICE queuing, and synthetic streams behind concise UI methods.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:8px;">
+      <strong>Data model.</strong> <code>DatabaseManager._initSchema()</code> initializes 14 relational tables
+      idempotently using <code>CREATE TABLE IF NOT EXISTS</code> and foreign-key cascades: <code>users</code>,
+      <code>sessions</code>, <code>revoked_sessions</code>, <code>posts</code>, <code>post_reactions</code>,
+      <code>comments</code>, <code>comment_likes</code>, <code>saved_posts</code>, <code>stories</code>,
+      <code>story_views</code>, <code>friendships</code>, <code>messages</code>, <code>call_logs</code>, and
+      <code>notifications</code>, indexed across <code>posts(user_id, created_at DESC)</code>,
+      <code>post_reactions(post_id)</code>, <code>comments(post_id)</code>, <code>messages(sender_id, receiver_id)</code>,
+      and <code>friendships</code>.
+    </p>
+
+    <p><strong>Technology stack.</strong> Table 2.6 summarizes the exact layers and libraries used in production.</p>
+    <div class="table-caption">Table 2.6: Technology stack</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:24%;">Layer</th>
+          <th style="width:76%;">Technology</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Runtime &amp; Backend</td><td>Node.js 22 (<code>22.x</code>), Express.js 4.21, Compression, CORS, Helmet 8.1</td></tr>
+        <tr><td>Frontend SPA</td><td>Semantic HTML5 (native <code>&lt;dialog&gt;</code>, Sanitizer API), Modern CSS3 (<code>color-scheme</code>, <code>light-dark()</code>, <code>:user-invalid</code>), Vanilla ES6+</td></tr>
+        <tr><td>Persistence</td><td>SQLite via native <code>node:sqlite</code> (DatabaseSync) with <code>sql.js</code> 1.13 WASM fallback (WAL mode)</td></tr>
+        <tr><td>Media Handling</td><td>Multer v2 multipart disk storage (avatars, covers, posts, stories, chat audio/video)</td></tr>
+        <tr><td>Real-Time &amp; Calling</td><td>Socket.IO 4.8 (persistent Node server), HTTP smart polling (Vercel fallback), WebRTC + Web Audio FX</td></tr>
+        <tr><td>Security</td><td><code>crypto.scryptSync</code> + <code>timingSafeEqual</code> passwords, HMAC-SHA256 tokens, MIME/size guards</td></tr>
+        <tr><td>Testing &amp; Deployment</td><td>Node built-in test runner (<code>node --test</code>), Headless Browser verification, GitHub, Vercel Serverless + Edge CDN, Render Blueprint / Dockerfile</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsec" id="s2-1-3" style="margin-top:12px;">2.1.3 UI Design</h3>
+    <p>
+      The user interface is built as a responsive single-page application adhering to Facebook's visual grammar—blue
+      brand accents (<code>#1877F2</code>), soft cards, sticky top navigation bar, Stories carousel, 3-column News
+      Feed, tabbed Profile header, floating bottom-right chat dock, and full-screen Call dialog—while supporting
+      automatic Light/Dark/System themes. Figures 2.3 through 2.7 were captured directly from the live Vercel
+      deployment at <code>https://cse444-facebook-clone.vercel.app/</code>.
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>9</span></div>
+  </section>
+
+  <!-- ==================== PAGE 10: UI SCREENSHOTS (FIG 2.3 & 2.4) ==================== -->
+  <section class="sheet" data-page="10">
+    <div class="fig-wrap">
+      <img class="ui-shot" src="screenshots/fig_login.png" alt="Facebook-style Login Screen with Two Demo Profiles">
+      <div class="fig-caption">Figure 2.3: Login page with two 1-click demo profiles and registration modal (<code>https://cse444-facebook-clone.vercel.app/</code>)</div>
+    </div>
+
+    <p>
+      On the login screen (Figure 2.3), users can click either pre-seeded demo profile card (<strong>Spriha Ghosh</strong>
+      or <strong>Puja Sen</strong>) for immediate 1-click authentication, enter credentials into the standard
+      sign-in form, or click <strong>Create new account</strong> to register a new profile in SQLite. After signing
+      in, the Home News Feed (Figure 2.4) renders the 24-hour Stories strip, the multimodal Post Composer
+      (text, colored gradients, feelings, photo, video), the Strategy Pattern ranking bar, seeded feed posts,
+      pending friend requests, and the Contacts panel.
+    </p>
+
+    <div class="fig-wrap">
+      <img class="ui-shot" src="screenshots/fig_feed.png" alt="Home News Feed Workspace">
+      <div class="fig-caption">Figure 2.4: Home News Feed workspace showing Stories, Composer, Strategy Pattern bar, and Contacts</div>
+    </div>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>10</span></div>
+  </section>
+
+  <!-- ==================== PAGE 11: UI SCREENSHOTS (FIG 2.5 & 2.6) ==================== -->
+  <section class="sheet" data-page="11">
+    <div class="fig-wrap">
+      <img class="ui-shot" src="screenshots/fig_profile.png" alt="User Profile Page with Cover Photo and Profile Picture">
+      <div class="fig-caption">Figure 2.5: User Profile page showing editable Cover Photo, Profile Picture, Intro, and media tabs</div>
+    </div>
+
+    <p>
+      Clicking any user's name opens their Profile page (Figure 2.5), featuring an editable cover banner,
+      circular profile picture upload controls, friend count, Bio/Intro editing, and dedicated <em>Posts</em>,
+      <em>About</em>, <em>Friends</em>, <em>Photos</em>, and <em>Videos</em> tabs. Clicking any contact opens a
+      docked Messenger chat popup (Figure 2.6) supporting categorized emojis, photo/video attachments, voice notes,
+      and direct voice/video call initiation with persistent call-duration summary pills.
+    </p>
+
+    <div class="fig-wrap">
+      <img class="ui-shot" src="screenshots/fig_chat_summary.png" alt="Floating Messenger Chat Window with Emojis and Call Log Pill">
+      <div class="fig-caption">Figure 2.6: Floating Messenger chat popup showing emoji message and logged call summary pill</div>
+    </div>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>11</span></div>
+  </section>
+
+  <!-- ==================== PAGE 12: UI SCREENSHOT (FIG 2.7) & PROJECT PLAN ==================== -->
+  <section class="sheet" data-page="12">
+    <div class="fig-wrap">
+      <img class="ui-shot tall" src="screenshots/fig_videocall.png" alt="WebRTC Video Call Modal with Live Demo Stream">
+      <div class="fig-caption">Figure 2.7: Active WebRTC Video Call modal with live canvas stream, timer, PiP, and media controls</div>
+    </div>
+
+    <h2 class="sec" id="s2-2" style="margin-top:12px;">2.2 Overall Project Plan</h2>
+    <p>
+      The project was developed iteratively through focused vertical slices tracked in Git history, delivering
+      database persistence first, real-time communication second, browser verification third, and cloud
+      deployment optimization fourth (Table 2.7).
+    </p>
+
+    <div class="table-caption">Table 2.7: Project plan and development timeline (2026)</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:24%;">Iteration</th>
+          <th style="width:15%;">Period</th>
+          <th style="width:61%;">Work Completed &amp; Verified Deliverables</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Core Architecture &amp; SQLite</td>
+          <td>26 Nov</td>
+          <td>Implemented <code>DatabaseManager</code> (Singleton/Adapter), 14-table SQLite schema, 7 repositories, 8 design patterns, and seeded demo profiles with portraits.</td>
+        </tr>
+        <tr>
+          <td>2. Full-Stack UI &amp; WebRTC</td>
+          <td>26–27 Nov</td>
+          <td>Built Facebook SPA (Login, Feed, Stories, Profile/Cover uploads, Watch videos, Messenger, WebRTC calling) + passed 4/4 integration tests and 10 browser E2E flows.</td>
+        </tr>
+        <tr>
+          <td>3. GitHub &amp; Vercel Port</td>
+          <td>27 Nov</td>
+          <td>Published to <code>Spriha1190/cse444-facebook-clone</code>; added <code>api/index.js</code> serverless handler, <code>/tmp</code> SQLite/uploads, and HTTP-polling + Demo Connect fallback.</td>
+        </tr>
+        <tr>
+          <td>4. Serverless Optimization</td>
+          <td>27 Nov – 13 Dec</td>
+          <td>Added stateless HMAC-SHA256 sessions, single-shot <code>/api/bootstrap</code>, Edge CDN routing, precomputed demo hashes, avatar preloading, and logout abort safety.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>12</span></div>
+  </section>
+
+  <!-- ==================== PAGE 13: CHAPTER 3 IMPLEMENTATION ==================== -->
+  <section class="sheet" data-page="13" id="ch3">
+    <div class="chapter-banner">
+      <div class="chapter-label">Chapter 3</div>
+      <h1 class="chapter-title">Implementation and Results</h1>
+    </div>
+    <p>
+      This chapter details how each subsystem of FaceConnect was implemented, explains key runtime mechanisms,
+      presents measured local and live Vercel latencies, and discusses defects discovered and resolved during
+      verification.
+    </p>
+
+    <h2 class="sec" id="s3-1">3.1 Implementation</h2>
+    <p>
+      The codebase comprises <strong>22 backend and serverless JavaScript modules</strong> (3,293 lines across
+      <code>src/</code> and <code>api/</code>), <strong>1 automated integration test suite</strong> (234 lines in
+      <code>tests/api.test.js</code>), and <strong>6 frontend SPA files</strong> (6,845 lines across HTML, CSS,
+      and modular ES6+ scripts), totaling 10,372 lines of hand-authored source code.
+    </p>
+
+    <h3 class="subsec" id="s3-1-1">3.1.1 Development Environment</h3>
+    <div class="table-caption">Table 3.1: Development and deployment environment</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:26%;">Item</th>
+          <th style="width:74%;">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Operating System</td><td>Windows 11 (Local development) &amp; Linux Node 22.x (Vercel Serverless)</td></tr>
+        <tr><td>Runtime &amp; Dependencies</td><td>Node.js (v26 local / 22.x production), Express 4.21, Multer 2.x, Socket.IO 4.8, sql.js 1.13</td></tr>
+        <tr><td>Database Engine</td><td>SQLite via native <code>node:sqlite</code> (<code>DatabaseSync</code>) with automatic <code>sql.js</code> WASM fallback</td></tr>
+        <tr><td>Tools &amp; Testing</td><td>Git, GitHub CLI, Node Test Runner (<code>node --test</code>), Headless Chromium E2E Verification</td></tr>
+        <tr><td>Live Hosting</td><td>Vercel Production: <code>https://cse444-facebook-clone.vercel.app/</code></td></tr>
+        <tr><td>Source Repository</td><td>GitHub Public Repo: <code>https://github.com/Spriha1190/cse444-facebook-clone</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsec" id="s3-1-2">3.1.2 SQLite Persistence, Singleton and Adapter Layer</h3>
+    <p>
+      <code>DatabaseManager</code> (<code>src/config/DatabaseManager.js</code>) enforces the <strong>Singleton</strong>
+      pattern via <code>DatabaseManager.getInstance()</code> and selects either <code>NodeSqliteAdapter</code> or
+      <code>SqlJsAdapter</code> at startup. Both adapters expose identical <code>exec</code>, <code>run</code>,
+      <code>get</code>, <code>all</code>, and <code>close</code> methods, enabling WAL journaling and strict
+      foreign keys across all 14 tables:
+    </p>
+    <pre class="code-block">class DatabaseManager {
+  static getInstance() {
+    if (!DatabaseManager._instance) DatabaseManager._instance = new DatabaseManager();
+    return DatabaseManager._instance;
+  }
+  async init(customPath = DB_PATH) {
+    try { this.adapter = new NodeSqliteAdapter(customPath); }
+    catch { this.adapter = new SqlJsAdapter(await initSqlJs(), customPath); }
+    this._initSchema(); // PRAGMA foreign_keys = ON; WAL mode; 14 normalized tables
+  }
+}</pre>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>13</span></div>
+  </section>
+
+  <!-- ==================== PAGE 14: FACTORY, STRATEGY & AUTH ==================== -->
+  <section class="sheet" data-page="14">
+    <h3 class="subsec" id="s3-1-3">3.1.3 Media Upload Factory and Feed Ranking Strategy</h3>
+    <p>
+      All file uploads route through <code>MediaUploadFactory.createUploader(kind)</code>
+      (<code>src/patterns/MediaUploadFactory.js</code>), which returns a pre-configured Multer v2 middleware
+      tailored to each content type (Table 3.2). On Vercel serverless, <code>UPLOAD_DIR</code> redirects
+      automatically to <code>os.tmpdir()/fb-uploads</code> to avoid read-only filesystem errors while
+      <code>src/app.js</code> continues serving bundled demo assets from <code>public/uploads/</code>.
+    </p>
+
+    <div class="table-caption">Table 3.2: Domain configurations generated by MediaUploadFactory</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:16%;">Kind</th>
+          <th style="width:20%;">Target Folder</th>
+          <th style="width:42%;">Allowed MIME Types</th>
+          <th style="width:22%;">Max Size (Local / Vercel)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>avatar</code></td><td><code>uploads/avatars/</code></td><td>JPEG, PNG, WebP, GIF, AVIF</td><td>12 MB / 4 MB</td></tr>
+        <tr><td><code>cover</code></td><td><code>uploads/covers/</code></td><td>JPEG, PNG, WebP, GIF, AVIF</td><td>12 MB / 4 MB</td></tr>
+        <tr><td><code>post</code></td><td><code>uploads/posts/</code></td><td>Images + MP4, WebM, OGV, MOV videos</td><td>60 MB / 4 MB</td></tr>
+        <tr><td><code>story</code></td><td><code>uploads/stories/</code></td><td>Images + MP4, WebM, OGV, MOV videos</td><td>60 MB / 4 MB</td></tr>
+        <tr><td><code>chat</code></td><td><code>uploads/chat/</code></td><td>Images, Videos + WebM/OGG/MP3/WAV audio</td><td>60 MB / 4 MB</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      After <code>PostRepository.listFeed()</code> retrieves privacy-filtered posts and batch-hydrates reactions,
+      comments, comment likes, shares, and saved flags, <code>SocialService.getFeed()</code> delegates ordering
+      to <code>FeedRankingContext.rankPosts(posts, sort, context)</code>. Switching between
+      <code>ChronologicalFeedStrategy</code> (<code>recent</code>), time-decayed
+      <code>EngagementFeedStrategy</code> (<code>top</code>), and <code>FriendsFirstFeedStrategy</code>
+      (<code>friends</code>) takes a single query parameter without modifying service code.
+    </p>
+
+    <h3 class="subsec" id="s3-1-4">3.1.4 Authentication, Stateless HMAC Sessions and Profiles</h3>
+    <p>
+      Passwords are hashed with 16-byte random salts via <code>crypto.scryptSync</code> and checked using
+      constant-time <code>crypto.timingSafeEqual</code>. To guarantee reliable multi-user logins on both local
+      SQLite and stateless Vercel serverless containers, <code>UserRepository.createSession()</code> issues
+      HMAC-SHA256 signed tokens (<code>fbc.&lt;base64url-payload&gt;.&lt;sig&gt;</code>) stored in the
+      <code>sessions</code> table. When a request hits a fresh serverless instance,
+      <code>findUserBySessionToken()</code> verifies the HMAC signature, confirms the token ID (<code>jti</code>)
+      is not in <code>revoked_sessions</code>, and transparently resolves or rehydrates the authenticated user.
+    </p>
+    <p>
+      On the client, <code>ApiClient</code> isolates each tab's session token in <code>sessionStorage</code> so
+      instructors can test <strong>Spriha Ghosh</strong> and <strong>Puja Sen</strong> side-by-side without cross-tab
+      session overwrites, while <code>/api/bootstrap</code> loads the user, feed, stories, friends, conversations,
+      and notifications in one HTTP roundtrip.
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>14</span></div>
+  </section>
+
+  <!-- ==================== PAGE 15: OBSERVER, WEBRTC & TESTING ==================== -->
+  <section class="sheet" data-page="15">
+    <h3 class="subsec" id="s3-1-5">3.1.5 Observer Bus, Real-Time Messenger and WebRTC Calling</h3>
+    <p>
+      <code>SocialService</code> emits typed domain events (<code>post:created</code>, <code>post:reacted</code>,
+      <code>comment:added</code>, <code>message:sent</code>, <code>friend:requested</code>,
+      <code>notification:created</code>) onto <code>DomainEventBus</code> (<code>src/patterns/EventBus.js</code>).
+      When running on a persistent Node.js server, <code>SocketServer</code> (<code>src/realtime/SocketServer.js</code>)
+      subscribes as an observer to push instant UI updates, track online presence, and relay WebRTC call signaling
+      (<code>call:initiate</code>, <code>call:accept</code>, <code>call:decline</code>, SDP <code>offer</code>/<code>answer</code>,
+      and ICE candidates). When <code>/api/health</code> reports <code>realtime: "http-polling"</code> on Vercel,
+      the client skips loading <code>/socket.io/socket.io.js</code>, activates an abort-safe polling loop for active
+      chat windows, and enables the <em>Demo Connect</em> mode inside <code>WebRTCFacade</code>.
+    </p>
+    <p>
+      Inside <code>public/js/rtc.js</code>, <code>acquireLocalMedia()</code> requests real webcam and microphone
+      tracks via <code>navigator.mediaDevices.getUserMedia()</code>; if hardware devices are unavailable or denied,
+      <code>createSyntheticMediaStream()</code> renders a live 24 fps animated Canvas avatar + waveform video track
+      paired with a Web Audio track so voice and video call demonstrations always succeed smoothly.
+    </p>
+
+    <h3 class="subsec" id="s3-1-6">3.1.6 Automated Testing and Live Verification</h3>
+    <p>
+      End-to-end correctness was verified through four automated Node.js integration test suites
+      (<code>tests/api.test.js</code>), Vercel runtime simulation (<code>VERCEL=1</code>), and live browser tests
+      against both <code>http://localhost:3000</code> and <code>https://cse444-facebook-clone.vercel.app/</code> (Table 3.3).
+    </p>
+
+    <div class="table-caption">Table 3.3: Automated test suites and verification checks</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:28%;">Suite / Check</th>
+          <th style="width:18%;">Scope</th>
+          <th style="width:54%;">Verified Assertions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Seed &amp; Demo Profiles</td>
+          <td>Integration</td>
+          <td>Health endpoint returns <code>ok</code>; 2 demo profiles exist serving <code>demo-spriha.jpg</code> and <code>demo-puja.jpg</code>.</td>
+        </tr>
+        <tr>
+          <td>2. Auth &amp; Multi-Session</td>
+          <td>Integration</td>
+          <td>1-click demo login, password login, new account registration in SQLite, and independent per-token logout isolation.</td>
+        </tr>
+        <tr>
+          <td>3. Posts, Media &amp; Strategy</td>
+          <td>Integration</td>
+          <td>Multipart JPEG &amp; WebM uploads, Watch video filtering, reactions, comments, sharing, saving, and 3 feed ranking strategies.</td>
+        </tr>
+        <tr>
+          <td>4. Profile, Chat, Calls &amp; Stateless Cold Start</td>
+          <td>Integration</td>
+          <td>Profile info/avatar/cover updates, chat + emoji reaction, call log persistence, 8-pattern introspection, and HMAC verification after clearing <code>sessions</code>.</td>
+        </tr>
+        <tr>
+          <td>5. Vercel Simulation &amp; Live Browser E2E</td>
+          <td>Browser / Live</td>
+          <td>Simulated <code>VERCEL=1</code> handler + 6 live Light-mode flows on <code>cse444-facebook-clone.vercel.app</code> (0 console errors, 0 HTTP 4xx/5xx errors).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>15</span></div>
+  </section>
+
+  <!-- ==================== PAGE 16: PERFORMANCE ANALYSIS ==================== -->
+  <section class="sheet" data-page="16">
+    <h2 class="sec" id="s3-2">3.2 Performance Analysis</h2>
+    <p>
+      System performance and reliability were benchmarked on December 1 and December 13, 2026 across both the local
+      Windows 11 Node.js 26 runtime (<code>node:sqlite</code> native adapter) and the live production deployment on
+      Vercel (<code>https://cse444-facebook-clone.vercel.app/</code>). Table 3.4 summarizes the verification status,
+      and Table 3.5 compares measured five-run average local latencies against live warm Vercel response times.
+    </p>
+
+    <div class="table-caption">Table 3.4: Verification results of the latest runs</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:28%;">Check</th>
+          <th style="width:72%;">Measured Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Automated Suite (<code>npm test</code>)</td>
+          <td>4/4 integration test suites passed: 0 failures, 0 skipped; total suite execution time 318.7 ms.</td>
+        </tr>
+        <tr>
+          <td>Local Browser E2E (10 Flows)</td>
+          <td>All 10 flows passed on <code>http://localhost:3000</code> (login, upload photo, comment, profile, Watch WebM clip, chat + emoji, video call, dark/light toggle, Architecture modal).</td>
+        </tr>
+        <tr>
+          <td>Live Vercel Browser Check</td>
+          <td>All 6 Light-mode checks passed on <code>https://cse444-facebook-clone.vercel.app/</code> with 0 console errors and 0 HTTP 401/4xx/5xx errors out of 50 tracked requests.</td>
+        </tr>
+        <tr>
+          <td>Vercel Static CDN Cache</td>
+          <td>Demo portrait images (<code>demo-spriha.jpg</code>, <code>demo-puja.jpg</code>) and SVG covers returned HTTP 200 with <code>x-vercel-cache: HIT</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-caption" style="margin-top:14px;">Table 3.5: Measured operation latency (Local SQLite vs. Live Vercel Serverless)</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:42%;">Operation / Endpoint</th>
+          <th style="width:24%;">Local Avg (5 Runs)</th>
+          <th style="width:34%;">Live Vercel (Warm HTTPS)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Health probe (<code>GET /api/health</code>)</td><td>1.0 ms</td><td>637.9 ms (initial warm probe)</td></tr>
+        <tr><td>Demo login (<code>POST /api/auth/demo-login</code>)</td><td>1.1 ms</td><td>510.0 ms</td></tr>
+        <tr><td>Single-shot app load (<code>GET /api/bootstrap</code>)</td><td>1.9 ms</td><td>281.8 ms</td></tr>
+        <tr><td>Strategy feed ranking (<code>GET /api/posts?sort=top</code>)</td><td>1.3 ms</td><td>293.1 ms</td></tr>
+        <tr><td>Profile hydration (<code>GET /api/users/1</code>)</td><td>0.9 ms</td><td>283.2 ms</td></tr>
+        <tr><td>Architecture stats (<code>GET /api/system/architecture</code>)</td><td>1.1 ms</td><td>— (verified &lt; 350 ms in UI)</td></tr>
+        <tr><td>Send Messenger text (<code>POST /api/messages/2</code>)</td><td>1.1 ms</td><td>— (verified immediate in UI)</td></tr>
+        <tr><td>Static document (<code>GET /</code>)</td><td>&lt; 1.0 ms</td><td>588.4 ms (Edge CDN)</td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:10px;">
+      Replacing eight parallel startup requests with the unified <code>/api/bootstrap</code> endpoint, precomputing
+      the scrypt hash for seeded demo accounts (reducing cold-start seeding from ~650 ms to ~2 ms), and serving
+      static assets directly from Vercel's Edge filesystem reduced authenticated warm API roundtrips to ~280–293 ms
+      over public HTTPS and ~1–2 ms locally.
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>16</span></div>
+  </section>
+
+  <!-- ==================== PAGE 17: RESULTS & DISCUSSION (FIG 3.1 & QA TABLE) ==================== -->
+  <section class="sheet" data-page="17">
+    <h2 class="sec" id="s3-3">3.3 Results and Discussion</h2>
+    <p>
+      Figure 3.1 shows the live <em>CSE444 Architecture &amp; Design Patterns</em> inspector dialog running on the
+      deployed Vercel instance. It queries live SQLite row counts (5 users, 4 posts, 8 reactions, 3 comments,
+      3 stories, 3 friendships, 3 messages, 3 notifications) and reports the active SQLite driver
+      (<code>node:sqlite (native)</code>) alongside all eight design patterns implemented in the codebase.
+    </p>
+
+    <div class="fig-wrap">
+      <img class="ui-shot tall" src="screenshots/fig_architecture.png" alt="Live CSE444 Architecture and Design Patterns Modal">
+      <div class="fig-caption">Figure 3.1: Live CSE444 Architecture &amp; Design Patterns modal on <code>https://cse444-facebook-clone.vercel.app/</code></div>
+    </div>
+
+    <div class="table-caption" style="margin-top:10px;">Table 3.6: Quality attribute verification status</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:10%;">QA</th>
+          <th style="width:16%;">Status</th>
+          <th style="width:74%;">Observed Verification Evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>QA1</td><td>Verified</td><td><code>/api/bootstrap</code> executes in 1.9 ms locally and 281.8 ms warm on Vercel; Edge static assets return cache <code>HIT</code>.</td></tr>
+        <tr><td>QA2</td><td>Verified</td><td>Both local Windows Node 26 and Vercel Linux 22.x run native <code>node:sqlite</code> cleanly with <code>sql.js</code> fallback tested.</td></tr>
+        <tr><td>QA3</td><td>Verified</td><td>Clearing SQLite <code>sessions</code> in automated tests proved HMAC tokens still resolve distinct Demo 1 and Demo 2 profiles without 401 errors.</td></tr>
+        <tr><td>QA4</td><td>Verified</td><td>Salted scrypt passwords, parameterized SQL queries, MIME/size checks, and Sanitizer API escaping validated with zero console/XSS flaws.</td></tr>
+        <tr><td>QA5</td><td>Verified</td><td>Strategy switcher (<em>Most Recent</em> / <em>Top Posts</em> / <em>Friends First</em>) and <code>MediaUploadFactory</code> operate dynamically across all views.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>17</span></div>
+  </section>
+
+  <!-- ==================== PAGE 18: PROBLEMS FIXED & DISCUSSION ==================== -->
+  <section class="sheet" data-page="18">
+    <p>
+      <strong>Problems found and fixed.</strong> Iterative testing and headless browser inspections surfaced six real
+      engineering defects that were resolved prior to final submission:
+    </p>
+    <ol>
+      <li>
+        <strong>SQLite double-quoted string literal error:</strong> The architecture endpoint initially used
+        <code>status="accepted"</code> inside SQL, which SQLite's strict parser rejected as an unknown column
+        name; corrected to single-quoted <code>status = 'accepted'</code>.
+      </li>
+      <li>
+        <strong>Vercel multi-instance 401 &amp; demo profile collisions:</strong> Serverless requests hitting
+        separate Lambda instances could not find session rows stored in another container's <code>/tmp</code>
+        database, causing failed Profile clicks and demo login confusion; resolved with HMAC-SHA256 stateless
+        tokens, <code>Cache-Control: no-store</code>, explicit <code>{ email, userId }</code> demo payloads, and
+        <code>resetSessionState()</code> on logout.
+      </li>
+      <li>
+        <strong>Topbar dropdown vs. chat dock z-index overlap:</strong> Opening the Account menu while a floating
+        chat popup was visible placed the popup above menu items; fixed by elevating <code>.topbar</code> to
+        <code>z-index: 220</code> above <code>.chat-dock</code> (<code>150</code>).
+      </li>
+      <li>
+        <strong>Dark-to-Light theme repaint on native buttons:</strong> Switching back from Dark to Light left
+        <code>&lt;button&gt;</code> backgrounds shaded dark; resolved by syncing <code>document.documentElement.style.colorScheme</code>
+        and adding <code>color-scheme: inherit</code> on form controls.
+      </li>
+      <li>
+        <strong>Video Call canvas text spacing:</strong> In connected solo demo calls, the peer label sat slightly
+        too close to bottom control buttons; adjusted canvas coordinates and stage height for clean clearance.
+      </li>
+      <li>
+        <strong>In-flight polling 401 during logout:</strong> An active chat polling interval occasionally fired a
+        <code>GET /api/messages/:id</code> request milliseconds after logout cleared the session; fixed using an
+        <code>AbortController</code> aborted immediately on logout alongside <code>&lt;link rel="preload"&gt;</code>
+        for demo avatar portraits.
+      </li>
+    </ol>
+
+    <p style="margin-top:8px;">
+      <strong>Discussion.</strong> The verification results confirm that a modular monolith combining Repository
+      isolation, Observer decoupling, and Strategy-based ranking yields crisp maintainability without microservices
+      overhead. Adopting an Adapter around SQLite alongside dual Socket.IO / HTTP-polling transport enabled the
+      exact same codebase to satisfy both rich local real-time demos and free zero-config Vercel cloud deployment.
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>18</span></div>
+  </section>
+
+  <!-- ==================== PAGE 19: CHAPTER 4 ENGINEERING STANDARDS ==================== -->
+  <section class="sheet" data-page="19" id="ch4">
+    <div class="chapter-banner">
+      <div class="chapter-label">Chapter 4</div>
+      <h1 class="chapter-title">Engineering Standards and Mapping</h1>
+    </div>
+    <p>
+      This chapter evaluates the societal, environmental, ethical, and sustainability aspects of FaceConnect,
+      documents project management and cost analysis, and maps the project to DIU Program Outcomes (POs), Complex
+      Engineering Problem attributes (EPs), and Complex Engineering Activities (EAs).
+    </p>
+
+    <h2 class="sec" id="s4-1">4.1 Impact on Society, Environment and Sustainability</h2>
+    <h3 class="subsec" id="s4-1-1">4.1.1 Impact on Life</h3>
+    <p>
+      Accessible digital communication tools help students, families, and small campus communities stay connected
+      through photo/video updates, stories, instant messaging, and real-time voice/video calls without requiring
+      high-bandwidth native mobile binaries. Built-in Light/Dark/System themes, semantic keyboard navigation, and
+      screen-reader ARIA validation improve everyday comfort and accessibility for diverse users.
+    </p>
+
+    <h3 class="subsec" id="s4-1-2">4.1.2 Impact on Society &amp; Environment</h3>
+    <p>
+      Architecturally, choosing a lightweight SQLite store and vanilla browser APIs instead of bloated virtualized
+      microservice clusters minimizes CPU, RAM, and cloud energy consumption. On the local desktop or single
+      serverless function, the entire platform runs inside minimal compute footprints, demonstrating how clean
+      software architecture supports sustainable, energy-efficient web engineering.
+    </p>
+
+    <h3 class="subsec" id="s4-1-3">4.1.3 Ethical Aspects</h3>
+    <ul>
+      <li><strong>Data minimization &amp; privacy controls:</strong> Users can scope individual posts to <em>Public</em>, <em>Friends</em>, or <em>Only me</em>, and passwords are never stored in plaintext (salted <code>scrypt</code> hashes only).</li>
+      <li><strong>XSS &amp; injection safety:</strong> User-supplied text is rendered through sanitized DOM wrappers and parameterized SQL queries, protecting community members against malicious scripts.</li>
+      <li><strong>Transparent demo identity:</strong> Pre-seeded accounts are clearly labeled <em>Demo 1</em> and <em>Demo 2</em> with disclosed test credentials strictly for academic demonstration.</li>
+      <li><strong>No hidden third-party tracking:</strong> The application loads zero advertising trackers, analytics scripts, or external telemetry beacons.</li>
+    </ul>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>19</span></div>
+  </section>
+
+  <!-- ==================== PAGE 20: SUSTAINABILITY & PROJECT MANAGEMENT / BUDGET ==================== -->
+  <section class="sheet" data-page="20">
+    <h3 class="subsec" id="s4-1-4">4.1.4 Sustainability Plan</h3>
+    <p>
+      Long-term maintainability is embedded directly into the module boundaries. Because SQL access is isolated
+      inside seven Repositories behind the <code>DatabaseManager</code> adapter, storage can transition smoothly
+      from local SQLite to managed PostgreSQL or LibSQL without altering controllers or frontend code. Similarly,
+      <code>MediaUploadFactory</code> isolates disk paths behind a single factory method, enabling drop-in cloud
+      object storage (S3/R2) integration while preserving identical REST contracts.
+    </p>
+
+    <h2 class="sec" id="s4-2">4.2 Project Management and Team Work</h2>
+    <p>
+      This was an individual mini project in which all roles—requirement elicitation, system architecture,
+      database schema design, backend APIs, WebRTC signaling, frontend UI, automated testing, browser verification,
+      and Vercel deployment—were planned and executed sequentially via tracked Git commits.
+    </p>
+    <p>
+      <strong>Cost analysis.</strong> Table 4.1 compares the actual academic deployment budget used (Budget A)
+      with an alternate always-on production pilot budget (Budget B) supporting persistent cloud storage and
+      horizontal WebSocket scaling.
+    </p>
+
+    <div class="table-caption">Table 4.1: Budget required and alternate production pilot budget</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:24%;">Cost Item</th>
+          <th style="width:38%;">Budget A: Academic Demo (Used)</th>
+          <th style="width:38%;">Budget B: Production Pilot (Alternate)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Development Hardware</td><td>Existing personal laptop (US$0)</td><td>Existing personal laptop (US$0)</td></tr>
+        <tr><td>Software &amp; Libraries</td><td>Open-source Node.js, Express, SQLite, Socket.IO, WebRTC (US$0)</td><td>Same open-source stack (US$0)</td></tr>
+        <tr><td>Application Hosting</td><td>Vercel Hobby Serverless + Edge CDN (US$0)</td><td>Dedicated Node container / VPS (~US$7–20/mo)</td></tr>
+        <tr><td>Database Store</td><td>Local SQLite / Vercel <code>/tmp</code> auto-seed (US$0)</td><td>Managed PostgreSQL / Turso LibSQL (~US$5–15/mo)</td></tr>
+        <tr><td>Media Object Storage</td><td>Local <code>public/uploads/</code> &amp; <code>/tmp</code> (US$0)</td><td>Cloudflare R2 / AWS S3 bucket (~US$1–5/mo)</td></tr>
+        <tr><td>Domain, TLS &amp; CI</td><td><code>vercel.app</code> HTTPS + GitHub free tier (US$0)</td><td>Custom domain (~US$12/yr) + GitHub Actions</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>US$0</strong></td><td><strong>~US$14–40 per month</strong></td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:8px;">
+      <strong>Rationale &amp; revenue model.</strong> Budget A satisfies zero-cost academic demonstration while
+      providing fast global HTTPS access. For real-world deployment as a campus or enterprise private social
+      network, Budget B adds durable multi-region storage and dedicated TURN relays, monetizable via institutional
+      SaaS licensing or custom white-label hosting packages.
+    </p>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>20</span></div>
+  </section>
+
+  <!-- ==================== PAGE 21: COMPLEX ENGINEERING PROBLEM (4.3.1 & 4.3.2) ==================== -->
+  <section class="sheet" data-page="21">
+    <h2 class="sec" id="s4-3">4.3 Complex Engineering Problem</h2>
+    <h3 class="subsec" id="s4-3-1">4.3.1 Mapping of Program Outcome</h3>
+    <p>Table 4.2 justifies how the design and implementation of FaceConnect satisfy the targeted Program Outcomes.</p>
+
+    <div class="table-caption">Table 4.2: Justification of Program Outcomes</div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th style="width:12%;">PO</th>
+          <th style="width:88%;">Justification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>PO1</strong></td>
+          <td><strong>Engineering knowledge:</strong> Applied computing fundamentals—relational database modeling (14 normalized SQLite tables), cryptographic password/token security (scrypt + HMAC-SHA256), real-time WebSocket signaling, WebRTC media pipelines, and object-oriented design patterns—to architect a complete social media platform.</td>
+        </tr>
+        <tr>
+          <td><strong>PO2</strong></td>
+          <td><strong>Problem analysis:</strong> Analyzed competing architectural constraints across local stateful execution vs. serverless cloud execution, identified root causes behind cold-start session loss and z-index/theme bugs through systematic API and browser testing, and derived targeted fixes.</td>
+        </tr>
+        <tr>
+          <td><strong>PO3</strong></td>
+          <td><strong>Design/development of solutions:</strong> Designed and built a modular N-tier + event-driven solution applying eight GoF and enterprise patterns within a zero-cost budget while ensuring accessibility, XSS defense, and hardware-independent calling demos.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsec" id="s4-3-2">4.3.2 Complex Problem Solving</h3>
+    <p>Table 4.3 maps FaceConnect against the seven Complex Engineering Problem attributes (EP1–EP7), followed by individual justification.</p>
+
+    <div class="table-caption">Table 4.3: Mapping with complex problem solving</div>
+    <table class="rep-table center-cells">
+      <thead>
+        <tr>
+          <th>EP1<br>Depth of Knowledge</th>
+          <th>EP2<br>Conflicting Requirements</th>
+          <th>EP3<br>Depth of Analysis</th>
+          <th>EP4<br>Familiarity of Issues</th>
+          <th>EP5<br>Applicable Codes</th>
+          <th>EP6<br>Stakeholder Involvement</th>
+          <th>EP7<br>Inter-dependence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li><strong>EP1 Depth of knowledge:</strong> Requires deep mastery of layered software architecture, SQLite indexing and WAL concurrency, HMAC-SHA256 stateless auth, WebRTC ICE/SDP negotiation, and asynchronous JavaScript.</li>
+      <li><strong>EP2 Range of conflicting requirements:</strong> Balancing persistent local SQLite + Socket.IO real-time capabilities against Vercel's stateless, read-only serverless constraints; supporting rich WebRTC video calls without assuming every demo machine has a physical webcam.</li>
+      <li><strong>EP3 Depth of analysis:</strong> Evaluated native vs. WASM SQLite adapters, database-only vs. HMAC-signed session tokens, and multi-call vs. single-shot <code>/api/bootstrap</code> hydration via quantitative latency benchmarks.</li>
+      <li><strong>EP4 Familiarity of issues:</strong> Bridging dual-mode real-time transport (WebSocket + HTTP polling fallback) and stateless serverless SQLite rehydration requires non-trivial systems integration beyond standard CRUD templates.</li>
+    </ul>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>21</span></div>
+  </section>
+
+  <!-- ==================== PAGE 22: EP5-EP7, KP & ENGINEERING ACTIVITIES (4.3.3) ==================== -->
+  <section class="sheet" data-page="22">
+    <ul>
+      <li><strong>EP5 Extent of applicable codes:</strong> Adheres to HTTP/REST semantics, HTML5/WCAG accessibility standards (native <code>&lt;dialog&gt;</code>, ARIA validation), OWASP password/XSS practices [10], and W3C WebRTC specifications [8].</li>
+      <li><strong>EP6 Extent of stakeholder involvement:</strong> Serves diverse roles with distinct UI/security boundaries—guests, demo reviewers, content creators, post owners, friends, and real-time voice/video callers.</li>
+      <li><strong>EP7 Interdependence:</strong> Authentication, post privacy, friendships, real-time notifications, Messenger threads, and WebRTC call logs share tight relational dependencies managed cleanly through Repository and Observer boundaries.</li>
+    </ul>
+
+    <p style="margin-top:8px;">
+      <strong>Knowledge profile for EP1 and rationale.</strong> The project applies <strong>K3</strong> (engineering
+      fundamentals: relational algebra, hashing, event-driven state machines), <strong>K4</strong> (specialist
+      knowledge: Express middleware pipelines, Socket.IO signaling, WebRTC <code>RTCPeerConnection</code>,
+      Vercel serverless routing), <strong>K5</strong> (engineering design: 8 GoF/enterprise patterns and ADRs),
+      <strong>K6</strong> (engineering practice: automated integration testing and browser E2E checks), and
+      <strong>K8</strong> (technical standards: W3C WebRTC, OWASP, and modern CSS/HTML specifications).
+    </p>
+
+    <h3 class="subsec" id="s4-3-3">4.3.3 Engineering Activities</h3>
+    <p>Table 4.4 maps the engineering activities executed during FaceConnect development against EA1–EA5.</p>
+
+    <div class="table-caption">Table 4.4: Mapping with complex engineering activities</div>
+    <table class="rep-table center-cells">
+      <thead>
+        <tr>
+          <th>EA1<br>Range of Resources</th>
+          <th>EA2<br>Level of Interaction</th>
+          <th>EA3<br>Innovation</th>
+          <th>EA4<br>Society &amp; Environment</th>
+          <th>EA5<br>Familiarity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li><strong>EA1 Range of resources:</strong> Integrates Node.js <code>node:sqlite</code>, <code>sql.js</code>, Express, Multer, Socket.IO, WebRTC, Canvas/Web Audio synthesis, Git/GitHub, and Vercel Edge/Serverless runtimes.</li>
+      <li><strong>EA2 Level of interaction:</strong> Resolved cross-cutting interactions between session isolation, Edge caching, responsive Light/Dark CSS tokens, and concurrent floating chat/modal stacking.</li>
+      <li><strong>EA3 Innovation:</strong> Combines dual local/serverless SQLite session hydration, single-shot bootstrap optimization, an in-app live <em>CSE444 Architecture Inspector</em>, and synthetic WebRTC demo call streams.</li>
+      <li><strong>EA4 Consequences for society and environment:</strong> Demonstrates privacy-first, tracker-free social networking with minimal compute overhead.</li>
+      <li><strong>EA5 Familiarity:</strong> Extended classroom design-pattern knowledge into production full-stack deployment, stateless token signing, and real-time multimedia signaling.</li>
+    </ul>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>22</span></div>
+  </section>
+
+  <!-- ==================== PAGE 23: CHAPTER 5 CONCLUSION (5.1 & 5.2) ==================== -->
+  <section class="sheet" data-page="23" id="ch5">
+    <div class="chapter-banner">
+      <div class="chapter-label">Chapter 5</div>
+      <h1 class="chapter-title">Conclusion</h1>
+    </div>
+    <p>This chapter summarizes the completed project, explicitly states current system limitations, and outlines future enhancements.</p>
+
+    <h2 class="sec" id="s5-1">5.1 Summary</h2>
+    <p>
+      FaceConnect delivers a complete, responsive Facebook-style social media platform tailored for CSE444,
+      focusing on content uploading, sharing, management, real-time delivery, and peer communication. Users can
+      register accounts, sign in with one click using two pre-seeded demo profiles featuring their real portrait
+      photographs, upload and manage photos and MP4/WebM videos, customize profile and cover pictures, publish
+      24-hour stories, manage friendships, sort feeds dynamically using the Strategy pattern, chat with emojis and
+      voice notes, and conduct voice and video calls.
+    </p>
+    <p>
+      The software architecture applies eight documented design patterns (Singleton, Adapter, Repository, Factory
+      Method, Observer, Strategy, Chain of Responsibility, and Facade) across 22 backend/API modules and 6
+      frontend SPA files. All 4 automated test suites pass, local and live Vercel browser verifications pass with
+      zero console errors, and the live application is publicly accessible at
+      <code>https://cse444-facebook-clone.vercel.app/</code> alongside its source code on GitHub [1].
+    </p>
+
+    <h2 class="sec" id="s5-2">5.2 Limitation</h2>
+    <ul>
+      <li>
+        <strong>Ephemeral serverless storage on Vercel:</strong> Because Vercel functions provide only temporary
+        <code>/tmp</code> disk storage, newly uploaded media and newly created posts/users reset whenever a
+        serverless container recycles (whereas running locally via <code>npm start</code> or on a persistent Node
+        host retains <code>data/facebook_clone.sqlite</code> and <code>public/uploads/</code> permanently).
+      </li>
+      <li>
+        <strong>HTTP polling fallback on Vercel:</strong> Vercel serverless functions do not maintain persistent
+        Socket.IO WebSocket connections, so live Vercel mode uses periodic HTTP polling for messages and offers
+        <em>Demo Connect</em> call previews rather than cross-browser WebSocket call ringing (full 2-way Socket.IO
+        + live WebRTC runs seamlessly on local Node or Render/Docker containers).
+      </li>
+      <li>
+        <strong>Serverless upload cap:</strong> Vercel limits incoming HTTP request payloads to ~4.5 MB, capping
+        serverless photo/video uploads at 4 MB compared to 12 MB images and 60 MB videos locally.
+      </li>
+      <li>
+        <strong>STUN-only WebRTC ICE servers:</strong> Public Google STUN servers handle standard networks, but
+        symmetric enterprise firewalls would require a dedicated TURN relay server for guaranteed P2P traversal.
+      </li>
+    </ul>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>23</span></div>
+  </section>
+
+  <!-- ==================== PAGE 24: FUTURE WORK (5.3) ==================== -->
+  <section class="sheet" data-page="24">
+    <h2 class="sec" id="s5-3">5.3 Future Work</h2>
+    <ul>
+      <li>
+        <strong>Persistent cloud database adapter:</strong> Implement a LibSQL/Turso or PostgreSQL adapter inside
+        <code>DatabaseManager</code> so serverless deployments retain user-uploaded posts, friendships, and chat
+        histories permanently across container restarts.
+      </li>
+      <li>
+        <strong>Cloud object storage adapter:</strong> Add an S3 / Cloudflare R2 strategy inside
+        <code>MediaUploadFactory</code> with direct presigned client uploads to support large HD videos above
+        Vercel's 4.5 MB request payload limit.
+      </li>
+      <li>
+        <strong>Dedicated WebSocket + TURN infrastructure:</strong> Deploy the Node.js + Socket.IO server onto a
+        containerized PaaS (Render/Railway/Fly.io) backed by a Redis Pub/Sub adapter and metered TURN relays for
+        global two-way WebRTC calling across restrictive mobile networks.
+      </li>
+      <li>
+        <strong>Group video rooms &amp; end-to-end encryption:</strong> Extend <code>WebRTCFacade</code> to mesh
+        or SFU multi-party video calls and add Web Crypto API key exchange for end-to-end encrypted Messenger
+        threads.
+      </li>
+      <li>
+        <strong>Automated media transcoding &amp; pagination:</strong> Add cursor-based infinite feed pagination
+        and server-side thumbnail generation for large video archives.
+      </li>
+    </ul>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>24</span></div>
+  </section>
+
+  <!-- ==================== PAGE 25: REFERENCES ==================== -->
+  <section class="sheet" data-page="25" id="refs">
+    <h1 class="front-heading" style="text-transform:none; margin-bottom:18px;">References</h1>
+
+    <div class="ref-item"><span class="ref-num">[1]</span><span>S. G. Puja, “FaceConnect: CSE444 Social Media Platform (Facebook Clone) Source Repository and Live Deployment,” GitHub &amp; Vercel, 2026. [Online]. Available: https://github.com/Spriha1190/cse444-facebook-clone and https://cse444-facebook-clone.vercel.app/.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[2]</span><span>E. Gamma, R. Helm, R. Johnson, and J. Vlissides, <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. Boston, MA, USA: Addison-Wesley, 1994.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[3]</span><span>M. Fowler, <em>Patterns of Enterprise Application Architecture</em>. Boston, MA, USA: Addison-Wesley, 2002.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[4]</span><span>OpenJS Foundation, “Node.js Documentation — SQLite (<code>node:sqlite</code>) and Crypto APIs,” 2026. [Online]. Available: https://nodejs.org/api/sqlite.html.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[5]</span><span>Express.js, “Express 4.x API Reference and Middleware Routing,” OpenJS Foundation, 2025. [Online]. Available: https://expressjs.com/.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[6]</span><span>Socket.IO, “Socket.IO v4 Documentation — Real-Time Bidirectional Event-Based Communication,” 2025. [Online]. Available: https://socket.io/docs/v4/.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[7]</span><span>SQLite Consortium, “SQLite Write-Ahead Logging (WAL) and Foreign Key Constraints,” 2025. [Online]. Available: https://www.sqlite.org/wal.html.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[8]</span><span>W3C &amp; MDN Web Docs, “WebRTC API — RTCPeerConnection and MediaDevices.getUserMedia,” 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[9]</span><span>Meta Platforms, Inc., “Facebook Product Architecture Concepts (News Feed, Stories, Reactions, Messenger),” 2026.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[10]</span><span>OWASP Foundation, “Password Storage Cheat Sheet &amp; Cross-Site Scripting Prevention Cheat Sheet,” 2025. [Online]. Available: https://cheatsheetseries.owasp.org/.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[11]</span><span>Vercel Inc., “Vercel Functions &amp; Edge Routing Configuration Documentation,” 2026. [Online]. Available: https://vercel.com/docs.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[12]</span><span>S. Brown, “The C4 Model for Visualising Software Architecture,” 2025. [Online]. Available: https://c4model.com/.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[13]</span><span>M. Nygard, “Documenting Architecture Decisions,” Cognitect Blog, 2011. [Online]. Available: https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions.</span></div>
+
+    <div class="ref-item"><span class="ref-num">[14]</span><span>sql.js Contributors, “sql.js: SQLite Compiled to WebAssembly for JavaScript,” GitHub, 2025. [Online]. Available: https://sql.js.org/.</span></div>
+
+    <div class="diu-footer"><span class="copy">©Daffodil International University</span><span>25</span></div>
+  </section>
+
+  <!-- Automatically compute exact TOC page numbers from each target element's .sheet -->
+  <script>
+    document.querySelectorAll('[data-toc-ref]').forEach((el) => {
+      const target = document.getElementById(el.dataset.tocRef);
+      const sheet = target?.closest('.sheet');
+      if (sheet && sheet.dataset.page) {
+        el.textContent = sheet.dataset.page;
+      }
+    });
+  </script>
+</body>
+</html>

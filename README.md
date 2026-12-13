@@ -82,6 +82,7 @@ npm test
 
 - **GitHub Repository:** https://github.com/Spriha1190/cse444-facebook-clone
 - **Live Website Link (Vercel):** https://cse444-facebook-clone.vercel.app/
+- **Mini Project Report (PDF, Full Format):** [`docs/CSE444_Mini_Project_Report_0242310005101302.pdf`](docs/CSE444_Mini_Project_Report_0242310005101302.pdf)
 - **Assignment Report (PDF):** [`docs/CSE444_Assignment_Report_0242310005101302.pdf`](docs/CSE444_Assignment_Report_0242310005101302.pdf)
 
 ### Deploy Live on Render.com (Free Tier)
