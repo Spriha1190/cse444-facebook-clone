@@ -53,6 +53,7 @@
     typingTimers: new Map(),
     realtimeMode: 'socket.io',
     pollTimer: null,
+    pollAbort: null,
   };
 
   // ==================== BOOTSTRAP ====================
@@ -122,6 +123,10 @@
     if (state.pollTimer) {
       clearInterval(state.pollTimer);
       state.pollTimer = null;
+    }
+    if (state.pollAbort) {
+      state.pollAbort.abort();
+      state.pollAbort = null;
     }
 
     try {
@@ -345,22 +350,26 @@
 
   function startPollingLoop() {
     if (state.pollTimer) clearInterval(state.pollTimer);
+    if (state.pollAbort) state.pollAbort.abort();
+    state.pollAbort = new AbortController();
+
     state.pollTimer = setInterval(async () => {
-      if (!state.user || document.hidden) return;
+      if (!state.user || !ApiClient.getToken() || document.hidden) return;
+      const signal = state.pollAbort?.signal;
       try {
         // Lightweight polling: only refresh open chats when actually open
         for (const win of state.openChats) {
-          if (!win.minimized) {
-            const res = await ApiClient.getMessages(win.peer.id).catch(() => null);
-            if (res && res.messages.length !== win.messages.length) {
+          if (!win.minimized && state.user && ApiClient.getToken()) {
+            const res = await ApiClient.getMessages(win.peer.id, { signal }).catch(() => null);
+            if (res && state.user && res.messages.length !== win.messages.length) {
               win.messages = res.messages;
               renderChatDock();
             }
           }
         }
-        if (state.view === 'messenger' && state.activeMessengerPeerId) {
-          const res = await ApiClient.getMessages(state.activeMessengerPeerId).catch(() => null);
-          if (res && res.messages.length !== state.activeMessengerMessages.length) {
+        if (state.view === 'messenger' && state.activeMessengerPeerId && state.user && ApiClient.getToken()) {
+          const res = await ApiClient.getMessages(state.activeMessengerPeerId, { signal }).catch(() => null);
+          if (res && state.user && res.messages.length !== state.activeMessengerMessages.length) {
             state.activeMessengerMessages = res.messages;
             renderFullMessengerMessages();
           }
@@ -2057,10 +2066,24 @@
 
     document.getElementById('acct-logout-btn').addEventListener('click', async () => {
       closeAllHeaderPopovers();
-      await ApiClient.logout().catch(() => {});
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      if (state.pollAbort) {
+        state.pollAbort.abort();
+        state.pollAbort = null;
+      }
+      const oldToken = ApiClient.getToken();
+      state.user = null;
       ApiClient.clearToken();
       resetSessionState();
-      state.user = null;
+      if (oldToken) {
+        fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${oldToken}` },
+        }).catch(() => {});
+      }
       await showAuthView();
       showToast('Logged out successfully.');
     });

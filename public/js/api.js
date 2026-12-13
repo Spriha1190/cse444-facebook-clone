@@ -39,7 +39,7 @@ window.ApiClient = (() => {
     } catch (_) {}
   }
 
-  async function request(url, { method = 'GET', body = null, isForm = false } = {}) {
+  async function request(url, { method = 'GET', body = null, isForm = false, signal = undefined } = {}) {
     const headers = {};
     const token = getToken();
     if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -49,6 +49,7 @@ window.ApiClient = (() => {
       method,
       headers,
       cache: 'no-store',
+      signal,
       body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
     });
 
@@ -118,7 +119,7 @@ window.ApiClient = (() => {
 
     // Messages & Calls
     getConversations: () => request('/api/messages/conversations'),
-    getMessages: (peerId) => request(`/api/messages/${peerId}`),
+    getMessages: (peerId, opts = {}) => request(`/api/messages/${peerId}`, opts),
     sendMessage: (peerId, formData) => request(`/api/messages/${peerId}`, { method: 'POST', body: formData, isForm: true }),
     reactMessage: (messageId, emoji) => request(`/api/messages/${messageId}/react`, { method: 'POST', body: { emoji } }),
     getCallHistory: () => request('/api/messages/calls/history'),
